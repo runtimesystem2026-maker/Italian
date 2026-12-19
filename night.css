@@ -60,3 +60,24 @@ body.night .gtitle { text-shadow: 0 0 24px rgba(91, 157, 255, .45); }
 .ogroup { grid-column: 1 / -1; text-align: left; font-size: 12.5px; letter-spacing: .16em; color: #8db6ff; margin: 12px 2px 0; padding-bottom: 6px; border-bottom: 1px solid rgba(120,160,255,.2); }
 .ogroup:first-child { margin-top: 0; }
 .options:not(.grid) .ogroup { margin-top: 14px; }
+
+/* チェックボックス式（グループ見出しつきの選択肢を、1画面におさめる） */
+.options.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.options.checks .chip {
+  display: flex; align-items: center; gap: 9px; text-align: left;
+  background: none; border: none; box-shadow: none; border-radius: 8px;
+  padding: 4px 4px; min-height: 30px; font-size: 13.5px; letter-spacing: .02em; color: #dbe6ff;
+}
+.options.checks .chip::before {
+  content: ""; flex: none; width: 17px; height: 17px; border-radius: 5px;
+  border: 1.5px solid rgba(150,185,255,.55); background: rgba(10,20,60,.5);
+  transition: background .15s, border-color .15s;
+}
+.options.checks .chip.selected { background: none; color: #fff; box-shadow: none; border: none; }
+.options.checks .chip.selected::before {
+  background: linear-gradient(135deg, #3f7bff, #6aa4ff) ; border-color: #8db6ff;
+  box-shadow: 0 0 10px rgba(90,150,255,.6);
+  content: "✓"; color: #fff; font-size: 12px; line-height: 14px; text-align: center; font-weight: 700;
+}
+.options.checks .ogroup { margin: 8px 0 2px; padding-bottom: 4px; font-size: 12px; }
+.options.checks .ogroup:first-child { margin-top: 0; }

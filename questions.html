@@ -119,7 +119,7 @@
           const isHead = o => /^[［\[].+[］\]]$/.test(o);
           const maxLen = Math.max(...q.options.filter(o => !isHead(o)).map(o => o.length));
           const compact = q.options.length > 4 && maxLen <= 9;
-          body = `<div class="options ${q.type} ${compact ? "grid" : ""} ${compact && maxLen > 6 ? "grid2" : ""}">` + q.options.map(o =>
+          body = `<div class="options ${q.type} ${q.options.some(isHead) ? "checks" : compact ? "grid" : ""} ${!q.options.some(isHead) && compact && maxLen > 6 ? "grid2" : ""}">` + q.options.map(o =>
             isHead(o) ? `<div class="ogroup">${esc(o.slice(1, -1))}</div>`
                       : `<button type="button" class="opt chip" data-value="${esc(o)}">${esc(o)}</button>`).join("") + `</div>`;
         }
