@@ -30,3 +30,8 @@ body.night .gtitle { text-shadow: 0 0 24px rgba(91, 157, 255, .45); }
 .gfield textarea { min-height: 84px; }
 .gsend { text-align: center; }
 .gstatus { text-align: center; font-size: 13px; color: var(--mist); margin-top: 12px; min-height: 20px; }
+
+/* お礼カードの文字 */
+.thanks-card .qnote.ok{font-size:clamp(18px,5.6vw,24px);color:#dbe6ff;letter-spacing:.12em;margin:14px 0 4px;white-space:nowrap}
+.thanks-card .qnote.wait{font-size:clamp(13px,4.2vw,19px);line-height:2;color:#b9c8ee;white-space:nowrap;margin-top:10px}
+.carry{margin-top:22px}

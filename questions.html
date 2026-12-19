@@ -31,7 +31,8 @@
   <script src="options.js"></script>
   <script>
     const cfg = window.SITE_CONFIG;
-    const stage = document.getElementById("stage");
+    const root = document.getElementById("stage");
+    let stage = root;
     const LS_KEY = "dp_answered";           // plan.html と共通
     const TYPE_MAP = { "選択": "choice", "複数選択": "multi", "スライダー": "slider", "記述": "text" };
 
@@ -207,34 +208,41 @@
     // 回答ずみの質問がぜんぶ → 次の質問が出るまで待ってもらう
     function waitingText() {
       return upcoming() > 0
-        ? `次の質問は<br>また明日24時以降にご来店ください`
+        ? `質問はあと${upcoming()}問<br>また明日のご来店をお待ちしています`
         : `これで全部。ありがとう。<br>あとは当日を楽しみに。`;
     }
 
     function renderThanks(q, answer) {
       renderProgress();
-      const more = pending().length > 0;
-      stage.innerHTML = `
+      stage = root;
+      const next = pending()[0];
+      root.innerHTML = `
         <article class="qcard center thanks-card">
           <div class="merci en">${esc(thanksWord(answer))}</div>
           <p class="echo">${esc(answer)}</p>
-          <p class="qnote">受け取ったよ。${more ? "" : "<br>" + waitingText()}</p>
-          ${more ? `<div class="actions"><button class="btn" id="next">つぎの質問へ</button></div>` : ""}
-        </article>`;
-      const n = document.getElementById("next");
-      if (n) n.addEventListener("click", showNext);
+          <p class="qnote ok">承りました</p>
+          ${next ? "" : `<p class="qnote wait">${waitingText()}</p>`}
+        </article>
+        ${next ? `<div id="carry" class="carry"></div>` : ""}`;
+      if (next) {
+        // 繰り越しの質問は、お礼のすぐ下にそのまま出して答えられるようにする
+        stage = document.getElementById("carry");
+        renderQuestion(next);
+      }
     }
 
     function renderWaiting() {
+      stage = root;
       stage.innerHTML = `
         <article class="qcard center thanks-card">
           <div class="merci en">${upcoming() > 0 ? "À bientôt." : "Merci."}</div>
-          <p class="qnote">${upcoming() > 0 ? "いま出ている質問は、ぜんぶ答えてくれたよ。<br>" : ""}${waitingText()}</p>
+          <p class="qnote ok">${upcoming() > 0 ? "承りました" : ""}</p><p class="qnote wait">${waitingText()}</p>
         </article>`;
     }
 
     function showNext() {
       renderProgress();
+      stage = root;
       const q = pending()[0];
       if (!q) return renderWaiting();
       renderQuestion(q);
