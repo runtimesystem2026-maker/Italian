@@ -211,6 +211,29 @@ html.guard.authed body { visibility: visible; }
 .plan .desc { font-size: 13.5px; color: rgba(238,244,255,.86); margin-top: 8px; }
 
 
+/* ===== お店の紹介 ===== */
+.venue { margin: 0 auto 56px; max-width: 620px; animation: rise 1s ease both .1s; }
+.venue-card {
+  position: relative; overflow: hidden;
+  padding: 44px 30px 38px; text-align: center;
+  background:
+    radial-gradient(circle at 85% 0%, rgba(156,195,255,.28), transparent 55%),
+    linear-gradient(160deg, rgba(46,98,184,.35), rgba(12,26,51,.55));
+  border: 1px solid rgba(156,195,255,.35); border-radius: 4px;
+  box-shadow: 0 30px 90px rgba(20,60,140,.35);
+}
+.venue-eyebrow { font-style: italic; color: var(--sky); font-size: 15px; letter-spacing: .3em; }
+.venue-heading { font-weight: 500; font-size: 21px; margin: 10px 0 16px; letter-spacing: .1em; }
+.venue-lead { font-size: 15px; line-height: 2; color: var(--ice); }
+.venue-points { margin: 30px 0 6px; display: flex; flex-direction: column; gap: 18px; text-align: left; }
+.venue-point { display: flex; gap: 16px; align-items: flex-start; padding-top: 16px; border-top: 1px solid rgba(190,215,255,.14); }
+.vp-num { font-size: 26px; font-style: italic; color: var(--sky); line-height: 1; min-width: 34px; }
+.vp-title { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+.vp-text { font-size: 13.5px; color: var(--mist); line-height: 1.9; }
+.venue-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
+.venue-tags span { font-size: 11.5px; letter-spacing: .1em; padding: 5px 12px; border: 1px solid rgba(156,195,255,.4); border-radius: 999px; color: var(--sky); }
+.venue-secret { margin-top: 22px; font-size: 13px; color: var(--mist); font-style: italic; }
+
 /* ===== カウントダウン・案内 ===== */
 .countdown { margin-top: 18px; font-size: 13px; color: var(--mist); letter-spacing: .15em; }
 .countdown .en { font-size: 18px; color: var(--ice); }
@@ -244,6 +267,9 @@ html.guard.authed body { visibility: visible; }
 .qcard.wide .plans { margin-top: 28px; }
 
 .options { display: flex; flex-direction: column; gap: 12px; margin-top: 26px; }
+.options.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.options.grid .chip { padding: 14px 6px; }
+.options.grid .chip:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
 .chip {
   width: 100%; padding: 16px 20px;
   font: inherit; font-size: 15px; color: var(--ice);

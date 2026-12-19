@@ -6,7 +6,7 @@
 | index.html | パスワード入力画面（相手に送るURLはここ） |
 | main.html | プラン選択ページ（直リンクはGoogleへ飛ばす） |
 | config.js | パスワードのハッシュ値・記録先URL・見出し |
-| plans.js | お店の一覧（ここを差し替える） |
+| venue.js | 当日のお店の紹介文（店名は出さない） |
 | auth.js / style.css | 認証処理・デザイン |
 | gas/Code.gs | スプレッドシート記録用（GitHubには上げなくてもOK） |
 
@@ -43,8 +43,7 @@ crypto.subtle.digest("SHA-256", new TextEncoder().encode("新しいパスワー�
 | 補足 | 質問の下に小さく出る一文（任意） |
 | ひとこと欄 | あり にすると「ひとこと添える（任意）」が出る |
 
-- お店選びはサイト側で必ず最初に出る（Question 1）
-- 「全○問」の数は config.js の totalQuestions（お店選び＋質問シートの数）
+- 「全○問」の数は config.js の totalQuestions（質問シートの数）
 
 ## 仕様メモ
 - ログイン成功時に sessionStorage へ保存。タブを閉じると自動でログアウト

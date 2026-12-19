@@ -21,6 +21,8 @@
       <div class="divider"></div>
     </header>
 
+    <section class="venue" id="venue"></section>
+
     <section class="intro">
       <p>ゆっくり考えてね。<br>1日で全部答えなくて大丈夫。<br>思いついたときに、ひとつずつ。</p>
       <div class="progress">
@@ -32,15 +34,12 @@
     <section id="stage" class="stage"></section>
   </main>
 
-  <script src="plans.js"></script>
+  <script src="venue.js"></script>
   <script>
     const cfg = window.SITE_CONFIG;
     const stage = document.getElementById("stage");
     const LS_KEY = "dp_answered";
     const TYPE_MAP = { "選択": "choice", "複数選択": "multi", "スライダー": "slider", "記述": "text" };
-
-    // サイト側で必ず最初に出す「お店選び」
-    const PLAN_QUESTION = { id: "plan", type: "plan", text: "まずは、行きたいお店を選んでね", note: "", comment: true };
 
     let questions = [];
     let answered = new Set();
@@ -66,6 +65,27 @@
       const diff = Math.round((new Date(y, m - 1, d) - today) / 86400000);
       if (diff > 0) el.innerHTML = `<span class="en">${m}.${d}</span> まで あと <b>${diff}</b> 日`;
       else if (diff === 0) el.innerHTML = `今日だね`;
+    })();
+
+    // ===== お店の紹介 =====
+    (function renderVenue() {
+      const v = window.VENUE;
+      if (!v) return;
+      document.getElementById("venue").innerHTML = `
+        <div class="venue-card">
+          <div class="venue-eyebrow en">${esc(v.eyebrow)}</div>
+          <h2 class="venue-heading">${esc(v.heading)}</h2>
+          <p class="venue-lead">${esc(v.lead).replace(/\n/g, "<br>")}</p>
+          <div class="venue-points">
+            ${v.points.map((p, i) => `
+              <div class="venue-point">
+                <div class="vp-num en">0${i + 1}</div>
+                <div><div class="vp-title">${esc(p.title)}</div><div class="vp-text">${esc(p.text)}</div></div>
+              </div>`).join("")}
+          </div>
+          <div class="venue-tags">${v.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
+          <p class="venue-secret">${esc(v.secret)}</p>
+        </div>`;
     })();
 
     // ===== 進み具合 =====
@@ -99,9 +119,7 @@
         stage.innerHTML = `<div class="qcard center"><p class="qtext small">うまく読み込めなかったみたい。<br>少し時間をおいて開き直してね。</p><button class="btn" onclick="load()">もう一度</button></div>`;
         return;
       }
-      questions = [PLAN_QUESTION].concat(
-        (data.questions || []).map(q => ({ ...q, type: TYPE_MAP[q.type] || "text" }))
-      );
+      questions = (data.questions || []).map(q => ({ ...q, type: TYPE_MAP[q.type] || "text" }));
       answered = new Set([...(data.answered || []), ...loadLocal()]);
       saveLocal();
       showNext();
@@ -119,24 +137,11 @@
       const num = questions.indexOf(q) + 1;
       let body = "";
 
-      if (q.type === "plan") {
-        body = `<div class="plans">` + window.PLANS.map((p, i) => {
-          const visual = p.image
-            ? `<div class="visual" style="background-image:url('${esc(p.image)}')"><div class="check">✓</div></div>`
-            : `<div class="visual placeholder"><span>${esc(p.name.charAt(0))}</span><div class="check">✓</div></div>`;
-          return `<button type="button" class="plan opt" data-value="${esc(p.name)}" style="animation-delay:${0.1 + i * 0.1}s">
-            ${visual}
-            <div class="body">
-              <div class="genre">${esc(p.genre)}</div>
-              <h2>${esc(p.name)}</h2>
-              <div class="meta"><span>${esc(p.area)}</span><span>${esc(p.time)}</span><span>${esc(p.price)}</span></div>
-              <div class="desc">${esc(p.description)}</div>
-            </div></button>`;
-        }).join("") + `</div>`;
-      } else if (q.type === "choice" || q.type === "multi") {
-        body = `<div class="options ${q.type}">` + q.options.map(o =>
+      if (q.type === "choice" || q.type === "multi") {
+        const compact = q.options.length > 4 && q.options.every(o => o.length <= 6);
+        body = `<div class="options ${q.type} ${compact ? "grid" : ""}">` + q.options.map(o =>
           `<button type="button" class="opt chip" data-value="${esc(o)}">${esc(o)}</button>`).join("") + `</div>`;
-        if (q.type === "multi") body = `<div class="hint">いくつでも選んでね</div>` + body;
+        if (q.type === "multi" && !q.note) body = `<div class="hint">いくつでも選んでね</div>` + body;
       } else if (q.type === "slider") {
         const [l, r] = [q.options[0] || "", q.options[1] || ""];
         body = `<div class="slider">
@@ -151,7 +156,7 @@
         ? `<details class="comment"><summary>ひとこと添える（任意）</summary><textarea id="comment" maxlength="300"></textarea></details>` : "";
 
       stage.innerHTML = `
-        <article class="qcard ${q.type === "plan" ? "wide" : ""}">
+        <article class="qcard">
           <div class="qnum en">Question ${num}</div>
           <h2 class="qtext">${esc(q.text)}</h2>
           ${q.note ? `<p class="qnote">${esc(q.note)}</p>` : ""}
