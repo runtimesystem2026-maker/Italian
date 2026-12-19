@@ -20,7 +20,7 @@ body.night .btn:disabled { opacity: .3; box-shadow: none; }
 body.night .qtext { font-size: clamp(12px, 4.1vw, 20px); white-space: nowrap; }
 body.night .gtitle { text-shadow: 0 0 24px rgba(91, 157, 255, .45); }
 
-.ghead { text-align: center; padding: 56px 20px 30px; animation: rise 1s ease both; }
+.ghead { text-align: center; padding: 56px 20px 34px; animation: rise 1s ease both; }
 .ghead .eyebrow { font-family: var(--serif-en); font-style: italic; font-size: 15px; letter-spacing: .3em; color: var(--sky); }
 .ghead h1 { font-weight: 500; margin-top: 6px; font-size: clamp(20px, 6.4vw, 30px); line-height: 1.5; letter-spacing: .04em; white-space: nowrap; }
 .ghead .rule { width: 40px; height: 1px; background: #5b9dff; margin: 18px auto 0; opacity: .75; box-shadow: 0 0 10px #5b9dff; }
