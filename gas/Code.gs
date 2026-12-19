@@ -1,5 +1,6 @@
 // ===== Un soir bleu 用 Apps Script =====
 // 「質問」シートの内容をサイトに渡し、サイトからの回答を「回答」シートに記録してメールで知らせる
+// ・質問シートの H 列「公開日時」になると、その質問が出る（答えそびれた質問は繰り越される）
 // ・質問シートの G 列に「あり」と書いた質問には、画像を送る欄が出る（写真は Google ドライブに保存）
 // ・サイトが開かれた回数と滞在時間は「アクセス」シートに記録される
 const SHEET_ID = "1-nlzsE6qAIPKIfQ7esPU8xK__b4MgaxcZ7nRw25DfAs";
@@ -9,12 +10,14 @@ const ACCESS_SHEET = "アクセス";
 const PHOTO_FOLDER = "デートプラン_写真";
 const NOTIFY_BY_MAIL = true;
 
-// サイトが開かれたとき：質問一覧と、回答済みの質問番号を返す
+// サイトが開かれたとき：公開日時を過ぎた質問と、回答ずみの質問番号を返す
+// （まだ出す日になっていない質問の中身は、サイトに渡さない）
 function doGet() {
   const ss = SpreadsheetApp.openById(SHEET_ID);
+  const now = new Date();
 
   const qRows = ss.getSheetByName(Q_SHEET).getDataRange().getDisplayValues().slice(1);
-  const questions = qRows
+  const all = qRows
     .filter(r => r[0] !== "" && r[2] !== "")
     .map(r => ({
       id: "q" + r[0],
@@ -24,16 +27,32 @@ function doGet() {
       options: r[3] ? r[3].split(/[|｜]/).map(s => s.trim()).filter(Boolean) : [],
       note: r[4],
       comment: r[5] === "あり",
-      image: r[6] === "あり"
+      image: r[6] === "あり",
+      openAt: parseJst_(r[7])
     }))
     .sort((a, b) => a.order - b.order);
+
+  // 公開日時が空なら最初から出す。答えそびれた質問は、公開後もずっと残る（繰り越し）
+  const questions = all
+    .filter(q => !q.openAt || q.openAt <= now)
+    .map(q => { delete q.openAt; return q; });
 
   const aRows = ss.getSheetByName(A_SHEET).getDataRange().getDisplayValues().slice(1);
   const answered = [...new Set(aRows.map(r => r[1]).filter(Boolean))];
 
   return ContentService
-    .createTextOutput(JSON.stringify({ questions, answered, features: { images: true, track: true } }))
+    .createTextOutput(JSON.stringify({
+      questions, answered, total: all.length,
+      features: { images: true, track: true, schedule: true }
+    }))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+// 「2026-12-21 00:00」「2026/12/21 0:00:00」など、シートの日時の書き方を日本時間として読む
+function parseJst_(s) {
+  const m = String(s || "").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})(?:\D+(\d{1,2})\D+(\d{1,2}))?/);
+  if (!m) return null;
+  return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], (+m[4] || 0) - 9, +m[5] || 0));
 }
 
 // サイトから送られてきたとき：回答は記録してメール通知、アクセス情報はアクセスシートへ
