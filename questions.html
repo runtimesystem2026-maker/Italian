@@ -41,9 +41,14 @@
     let totalAll = 0;        // 全部で何問か（これから出る分も含む）
     let canImage = false;
     let imgState = [];
+    let lastAnswers = {};      // 各質問の最新の回答（修正の下書き用）
+    let editing = false;
+    const LAST_KEY = "dp_last";
 
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const loadLocal = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch (e) { return []; } };
+    const loadLast = () => { try { return JSON.parse(localStorage.getItem(LAST_KEY) || "{}"); } catch (e) { return {}; } };
+    const saveLast = () => { try { localStorage.setItem(LAST_KEY, JSON.stringify(lastAnswers)); } catch (e) {} };
     const saveLocal = () => { try { localStorage.setItem(LS_KEY, JSON.stringify([...answered])); } catch (e) {} };
 
     // 選んだお店に合わせて、お礼の言葉を変える（イタリアン→イタリア語／お任せ→英語／それ以外→フランス語）
@@ -99,8 +104,9 @@
     }
 
     // ===== 質問カード =====
-    function renderQuestion(q) {
+    function renderQuestion(q, prefill) {
       imgState = [];
+      editing = !!prefill;
       const num = questions.indexOf(q) + 1;
       const left = pending().length;
       let body = "";
@@ -110,8 +116,9 @@
         if (q.options.length && q.options.every(o => info[o])) {
           body = `<div class="options rich-list">` + q.options.map(o => richCard(o, info[o])).join("") + `</div>`;
         } else {
-          const compact = q.options.length > 4 && q.options.every(o => o.length <= 6);
-          body = `<div class="options ${q.type} ${compact ? "grid" : ""}">` + q.options.map(o =>
+          const maxLen = Math.max(...q.options.map(o => o.length));
+          const compact = q.options.length > 4 && maxLen <= 9;
+          body = `<div class="options ${q.type} ${compact ? "grid" : ""} ${compact && maxLen > 6 ? "grid2" : ""}">` + q.options.map(o =>
             `<button type="button" class="opt chip" data-value="${esc(o)}">${esc(o)}</button>`).join("") + `</div>`;
         }
         if (q.type === "multi" && !q.note) body = `<div class="hint">いくつでも選んでね</div>` + body;
@@ -124,10 +131,11 @@
       }
 
       const comment = (q.comment && q.type !== "text")
-        ? `<div class="gfield"><label class="lbl" for="comment">メッセージ(任意)</label><textarea id="comment" maxlength="300"></textarea></div>` : "";
+        ? `<div class="gfield"><label class="lbl" for="comment">${esc(q.commentLabel || "メッセージを送れます(任意)")}</label><textarea id="comment" maxlength="300"></textarea></div>` : "";
       const imgBox = (q.image && canImage)
-        ? `<div class="imgbox"><div class="imglbl">画像を送れるよ(任意)</div>
-            <label class="upload"><span class="plus">＋</span><span>写真を選ぶor撮る</span><input type="file" accept="image/*" multiple hidden id="imgfile"></label>
+        ? `<div class="imgbox"><div class="imglbl">画像/写真/動画を送れます(任意)</div>
+            <label class="upload"><span class="plus">＋</span><span>写真・動画を選ぶor撮る</span><input type="file" accept="image/*,video/*" multiple hidden id="imgfile"></label>
+            <div class="imgnote" id="imgnote"></div>
             <div class="thumbs" id="thumbs"></div></div>` : "";
 
       stage.innerHTML = `
@@ -139,7 +147,8 @@
           ${body}
           ${comment}
           ${imgBox}
-          <div class="gsend"><button class="btn" id="send" ${q.type === "slider" ? "" : "disabled"}>送る</button></div>
+          <div class="gsend"><button class="btn" id="send" ${q.type === "slider" ? "" : "disabled"}>${prefill ? "修正して送る" : "送る"}</button></div>
+          ${prefill ? `<div class="gcancel"><button type="button" class="linkbtn" id="cancel">やめる</button></div>` : ""}
           <div class="gstatus" id="status"></div>
         </article>`;
 
@@ -157,21 +166,56 @@
       const free = document.getElementById("free");
       if (free) free.addEventListener("input", () => send.disabled = !free.value.trim());
 
-      const f = document.getElementById("imgfile"), box = document.getElementById("thumbs");
+      const f = document.getElementById("imgfile"), box = document.getElementById("thumbs"), inote = document.getElementById("imgnote");
       if (f) {
         const draw = () => {
-          box.innerHTML = imgState.map((im, i) => `<div class="t"><img src="data:image/jpeg;base64,${im.data}" alt=""><button type="button" data-i="${i}">×</button></div>`).join("");
+          box.innerHTML = imgState.map((im, i) => `<div class="t">${im.video ? `<div class="vid"><b>▶</b><small>動画</small></div>` : `<img src="data:image/jpeg;base64,${im.data}" alt="">`}<button type="button" data-i="${i}">×</button></div>`).join("");
           box.querySelectorAll("button").forEach(x => x.onclick = () => { imgState.splice(+x.dataset.i, 1); draw(); });
         };
         f.addEventListener("change", async () => {
+          inote.textContent = "";
           for (const file of [...f.files]) {
-            if (imgState.length >= 3) break;
-            try { imgState.push({ name: file.name, data: await shrink(file) }); } catch (e) {}
+            if (imgState.length >= 3) { inote.textContent = "送れるのは3つまでだよ"; break; }
+            try {
+              if ((file.type || "").indexOf("video/") === 0) {
+                if (file.size > MAX_VIDEO) { inote.textContent = "動画は30MBまで（10秒くらい）だよ"; continue; }
+                const data = await readB64(file);
+                if (totalSize() + data.length > MAX_TOTAL) { inote.textContent = "ファイルが大きすぎるので、少し減らしてね"; continue; }
+                imgState.push({ name: file.name, data, mime: file.type || "video/mp4", video: true });
+              } else {
+                imgState.push({ name: file.name, data: await shrink(file), mime: "image/jpeg" });
+              }
+            } catch (e) { inote.textContent = "このファイルは読み込めなかったよ"; }
           }
           f.value = ""; draw();
         });
       }
+      if (prefill) applyPrefill(q, prefill);
+      const cancel = document.getElementById("cancel");
+      if (cancel) cancel.addEventListener("click", () => { editing = false; showNext(); window.scrollTo({ top: 0, behavior: "smooth" }); });
       send.addEventListener("click", () => submit(q, send));
+    }
+
+    const MAX_VIDEO = 30 * 1024 * 1024, MAX_TOTAL = 42 * 1000 * 1000;
+    const totalSize = () => imgState.reduce((n, im) => n + im.data.length, 0);
+    const readB64 = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(file); });
+
+    // 修正：前に答えた内容を入れた状態で開く
+    function applyPrefill(q, p) {
+      const send = document.getElementById("send");
+      if (q.type === "choice" || q.type === "multi") {
+        const vals = String(p.answer || "").split("、");
+        stage.querySelectorAll(".opt").forEach(b => { if (vals.indexOf(b.dataset.value) >= 0) b.classList.add("selected"); });
+        send.disabled = !stage.querySelector(".opt.selected");
+      } else if (q.type === "slider") {
+        const m = String(p.answer || "").match(/^(\d)/);
+        if (m) document.getElementById("range").value = m[1];
+      } else {
+        const free = document.getElementById("free");
+        if (free) { free.value = p.answer || ""; send.disabled = !free.value.trim(); }
+      }
+      const c = document.getElementById("comment");
+      if (c) c.value = p.comment || "";
     }
 
     function collectAnswer(q) {
@@ -188,17 +232,19 @@
       if (!answer) return;
       const status = document.getElementById("status");
       btn.disabled = true;
-      status.textContent = imgState.length ? "写真を送っています…" : "送っています…";
+      status.textContent = imgState.some(im => im.video) ? "動画を送っています。少し待ってね…" : imgState.length ? "写真を送っています…" : "送っています…";
       const c = document.getElementById("comment");
-      const payload = { qid: q.id, question: q.text, answer, comment: c ? c.value.trim() : "", userAgent: navigator.userAgent };
-      if (q.image && imgState.length) payload.images = imgState.map(im => ({ name: im.name, data: im.data }));
+      const payload = { qid: q.id, question: q.text, answer, comment: c ? c.value.trim() : "", userAgent: navigator.userAgent, edit: editing };
+      if (q.image && imgState.length) payload.images = imgState.map(im => ({ name: im.name, data: im.data, mime: im.mime }));
       try {
         if (cfg.gasUrl) {
           // GASはCORSヘッダーを返さないので no-cors + text/plain で送る
           await fetch(cfg.gasUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
         }
         answered.add(q.id); saveLocal();
-        renderThanks(q, answer);
+        lastAnswers[q.id] = { answer, comment: payload.comment }; saveLast();
+        const wasEdit = editing; editing = false;
+        renderThanks(q, answer, wasEdit);
       } catch (e) {
         status.textContent = "うまく送れなかったみたい。もう一度押してみてね。";
         btn.disabled = false;
@@ -212,7 +258,29 @@
         : `これで全部。ありがとう。<br>あとは当日を楽しみに。`;
     }
 
-    function renderThanks(q, answer) {
+    // 答えた質問の一覧と「修正する」ボタン
+    function reviewBlock() {
+      const done = questions.filter(q => answered.has(q.id));
+      if (!done.length) return "";
+      return `<section class="review"><div class="review-ttl en">Your answers</div>` + done.map(q => {
+        const a = lastAnswers[q.id];
+        return `<div class="rv"><div class="rv-q">${esc(q.text)}</div>
+          ${a && a.answer ? `<div class="rv-a">${esc(a.answer)}</div>` : ""}
+          <button type="button" class="linkbtn" data-edit="${esc(q.id)}">回答を修正する</button></div>`;
+      }).join("") + `</section>`;
+    }
+    function bindReview() {
+      root.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => {
+        const q = questions.find(x => x.id === b.dataset.edit);
+        if (!q) return;
+        stage = root;
+        root.innerHTML = "";
+        renderQuestion(q, lastAnswers[q.id] || { answer: "", comment: "" });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+    }
+
+    function renderThanks(q, answer, wasEdit) {
       renderProgress();
       stage = root;
       const next = pending()[0];
@@ -220,10 +288,11 @@
         <article class="qcard center thanks-card">
           <div class="merci en">${esc(thanksWord(answer))}</div>
           <p class="echo">${esc(answer)}</p>
-          <p class="qnote ok">承りました</p>
+          <p class="qnote ok">${wasEdit ? "修正を承りました" : "承りました"}</p>
           ${next ? "" : `<p class="qnote wait">${waitingText()}</p>`}
         </article>
-        ${next ? `<div id="carry" class="carry"></div>` : ""}`;
+        ${next ? `<div id="carry" class="carry"></div>` : reviewBlock()}`;
+      bindReview();
       if (next) {
         // 繰り越しの質問は、お礼のすぐ下にそのまま出して答えられるようにする
         stage = document.getElementById("carry");
@@ -237,7 +306,8 @@
         <article class="qcard center thanks-card">
           <div class="merci en">${upcoming() > 0 ? "À bientôt." : "Merci."}</div>
           <p class="qnote ok">${upcoming() > 0 ? "承りました" : ""}</p><p class="qnote wait">${waitingText()}</p>
-        </article>`;
+        </article>${reviewBlock()}`;
+      bindReview();
     }
 
     function showNext() {
@@ -294,6 +364,7 @@
       if (!f.schedule && list.length > 1) { totalAll = list.length; list = list.slice(0, 1); }
       questions = list;
       answered = new Set([...(data.answered || []), ...loadLocal()]);
+      lastAnswers = Object.assign({}, loadLast(), data.answers || {});
       saveLocal();
       showNext();
     }

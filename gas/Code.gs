@@ -1,7 +1,8 @@
 // ===== Un soir bleu 用 Apps Script =====
 // 「質問」シートの内容をサイトに渡し、サイトからの回答を「回答」シートに記録してメールで知らせる
 // ・質問シートの H 列「公開日時」になると、その質問が出る（答えそびれた質問は繰り越される）
-// ・質問シートの G 列に「あり」と書いた質問には、画像を送る欄が出る（写真は Google ドライブに保存）
+// ・質問シートの G 列に「あり」と書いた質問には、画像・写真・動画を送る欄が出る（Google ドライブに保存）
+// ・F 列は「あり」、または「あり：欄の見出し」と書くと、メッセージ欄の見出しを変えられる
 // ・サイトが開かれた回数と滞在時間は「アクセス」シートに記録される
 const SHEET_ID = "1-nlzsE6qAIPKIfQ7esPU8xK__b4MgaxcZ7nRw25DfAs";
 const Q_SHEET = "質問";
@@ -26,7 +27,8 @@ function doGet() {
       text: r[2],
       options: r[3] ? r[3].split(/[|｜]/).map(s => s.trim()).filter(Boolean) : [],
       note: r[4],
-      comment: r[5] === "あり",
+      comment: String(r[5]).indexOf("あり") === 0,
+      commentLabel: (String(r[5]).match(/^あり[:：](.+)$/) || [])[1] || "",
       image: r[6] === "あり",
       openAt: parseJst_(r[7])
     }))
@@ -39,10 +41,13 @@ function doGet() {
 
   const aRows = ss.getSheetByName(A_SHEET).getDataRange().getDisplayValues().slice(1);
   const answered = [...new Set(aRows.map(r => r[1]).filter(Boolean))];
+  // 修正に備えて、質問ごとの最新の回答も返す（行が下にあるほど新しい）
+  const answers = {};
+  aRows.forEach(r => { if (r[1]) answers[r[1]] = { answer: r[3], comment: r[4] }; });
 
   return ContentService
     .createTextOutput(JSON.stringify({
-      questions, answered, total: all.length,
+      questions, answered, answers, total: all.length,
       features: { images: true, track: true, schedule: true }
     }))
     .setMimeType(ContentService.MimeType.JSON);
@@ -64,30 +69,33 @@ function doPost(e) {
   let links = [];
   try { links = savePhotos_(d); } catch (err) { links = ["写真の保存に失敗：" + err]; }
   SpreadsheetApp.openById(SHEET_ID).getSheetByName(A_SHEET).appendRow([
-    new Date(), d.qid || "", d.question || "", d.answer || "", d.comment || "", d.userAgent || "", links.join("\n")
+    new Date(), d.qid || "", d.question || "", d.answer || "", d.comment || "", d.userAgent || "", links.join("\n"), d.edit ? "修正" : ""
   ]);
 
   if (NOTIFY_BY_MAIL) {
     try {
-      const body = "Q. " + (d.question || "") + "\nA. " + (d.answer || "") +
+      const body = (d.edit ? "（回答の修正です）\n" : "") + "Q. " + (d.question || "") + "\nA. " + (d.answer || "") +
         (d.comment ? "\nひとこと：" + d.comment : "") +
-        (links.length ? "\n写真：\n" + links.join("\n") : "") +
+        (links.length ? "\n添付：\n" + links.join("\n") : "") +
         "\n\nシート：https://docs.google.com/spreadsheets/d/" + SHEET_ID;
-      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "【Un soir bleu】回答が届きました", body);
+      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), (d.edit ? "【Un soir bleu】回答が修正されました" : "【Un soir bleu】回答が届きました"), body);
     } catch (err) {}
   }
   return ContentService.createTextOutput("ok");
 }
 
-// 写真をドライブに保存して、リンクを返す（最大5枚）
+// 写真・動画をドライブに保存して、リンクを返す（最大5つ）
 function savePhotos_(d) {
   const imgs = (d.images || []).slice(0, 5);
   if (!imgs.length) return [];
   const it = DriveApp.getFoldersByName(PHOTO_FOLDER);
   const folder = it.hasNext() ? it.next() : DriveApp.createFolder(PHOTO_FOLDER);
   const stamp = Utilities.formatDate(new Date(), "Asia/Tokyo", "yyyyMMdd_HHmmss");
+  const EXT = { "image/jpeg": "jpg", "image/png": "png", "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm", "video/3gpp": "3gp" };
   return imgs.map((im, i) => {
-    const blob = Utilities.newBlob(Utilities.base64Decode(im.data), "image/jpeg", stamp + "_" + (d.qid || "q") + "_" + (i + 1) + ".jpg");
+    const mime = im.mime || "image/jpeg";
+    const ext = EXT[mime] || (String(im.name || "").split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "bin";
+    const blob = Utilities.newBlob(Utilities.base64Decode(im.data), mime, stamp + "_" + (d.qid || "q") + "_" + (i + 1) + "." + ext);
     return folder.createFile(blob).getUrl();
   });
 }
