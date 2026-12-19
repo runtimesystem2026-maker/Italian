@@ -35,7 +35,6 @@
   filter: blur(7px); pointer-events: none;
 }
 .door-wrap.enter { transform: scale(8); }
-.door-wrap.enter .rays { animation-play-state: paused; }
 .door-wrap.enter .sparks { display: none; }
 /* 光の中へ進むときは、まわりを先に消して描画を軽くする */
 .sign, .win, .pil, .lamp, .cornice, .step { transition: opacity .7s; }
@@ -121,14 +120,6 @@
   background: radial-gradient(70% 55% at 50% 62%, #fff 0%, #dcebff 20%, #7fb0ff 46%, rgba(20,50,120,.95) 78%, #061030 100%);
 }
 .opening .light { opacity: 1; }
-.rays {
-  position: absolute; left: -60%; top: -48%; width: 220%; height: 220%;
-  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.3) 0 3deg, rgba(255,255,255,0) 3deg 11deg);
-  -webkit-mask: radial-gradient(circle at 50% 50%, #000 0, transparent 55%);
-  mask: radial-gradient(circle at 50% 50%, #000 0, transparent 55%);
-  animation: dspin 26s linear infinite;
-}
-@keyframes dspin { to { transform: rotate(360deg); } }
 .sparks i {
   position: absolute; border-radius: 50%; background: #fff;
   box-shadow: 0 0 8px 2px rgba(190,220,255,.9); opacity: 0; animation: dup 3s linear infinite;

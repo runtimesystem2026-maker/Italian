@@ -24,7 +24,7 @@
           <div class="win"><i class="wares"></i></div>
           <div class="pil"></div>
           <div class="entry"><div class="door-inner">
-            <div class="light"><div class="rays"></div><div class="sparks" id="sparks"></div></div>
+            <div class="light"><div class="sparks" id="sparks"></div></div>
             <div class="leaf l"><div class="pane"></div><div class="kick"></div><i class="plate"></i><i class="bar"></i></div>
             <div class="leaf r"><div class="pane"></div><div class="kick"></div><i class="plate"></i><i class="bar"></i></div>
             <div class="seam"></div>
@@ -60,9 +60,9 @@
 
     function sparks() {
       const box = $("sparks");
-      for (let i = 0; i < 34; i++) {
-        const e = document.createElement("i"), z = 2 + Math.random() * 3;
-        e.style.cssText = `left:${10 + Math.random() * 80}%;top:${40 + Math.random() * 50}%;width:${z}px;height:${z}px;animation-delay:${Math.random() * 1.8}s;animation-duration:${2.2 + Math.random() * 2}s`;
+      for (let i = 0; i < 90; i++) {
+        const e = document.createElement("i"), z = 2 + Math.random() * 4;
+        e.style.cssText = `left:${10 + Math.random() * 80}%;top:${30 + Math.random() * 62}%;width:${z}px;height:${z}px;animation-delay:${Math.random() * 1.8}s;animation-duration:${2.2 + Math.random() * 2}s`;
         box.appendChild(e);
       }
     }
