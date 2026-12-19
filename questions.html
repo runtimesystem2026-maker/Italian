@@ -137,10 +137,10 @@
       }
 
       const comment = (q.comment && q.type !== "text")
-        ? `<div class="gfield"><label class="lbl" for="comment">${esc(q.commentLabel || "メッセージを送れます(任意)")}</label><textarea id="comment" maxlength="300"></textarea></div>` : "";
+        ? `<div class="gfield"><label class="lbl" for="comment">${esc(q.commentLabel || "コメントやメッセージを送れます(任意)")}</label><textarea id="comment" maxlength="300"></textarea></div>` : "";
       const imgBox = (q.image && canImage)
         ? `<div class="imgbox"><div class="imglbl">画像/写真/動画を送れます(任意)</div>
-            <label class="upload"><span class="plus">＋</span><span>写真・動画を選ぶor撮る</span><input type="file" accept="image/*,video/*" multiple hidden id="imgfile"></label>
+            <label class="upload"><span class="plus">＋</span><span>ファイル選択</span><input type="file" accept="image/*,video/*" multiple hidden id="imgfile"></label>
             <div class="imgnote" id="imgnote"></div>
             <div class="thumbs" id="thumbs"></div></div>` : "";
 
