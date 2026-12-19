@@ -75,12 +75,12 @@
       $("err").textContent = "";
       $("lock").classList.add("opening");
       sparks();
-      setTimeout(() => $("doorWrap").classList.add("enter"), 1500);
-      setTimeout(() => $("flash").classList.add("on"), 2300);
+      setTimeout(() => $("doorWrap").classList.add("enter"), 4400);
+      setTimeout(() => $("flash").classList.add("on"), 5200);
       setTimeout(() => {
         try { sessionStorage.setItem("dp_door", "1"); } catch (e) {}
         location.href = (window.SITE_CONFIG.afterDoor || "plan.html");
-      }, 2950);
+      }, 5850);
     }
 
     // 一度入ったことのある端末：合言葉が入った状態で扉を出し、少し置いて自動で開く
