@@ -416,8 +416,14 @@
       // Apps Script が古いまま（公開日時に未対応）のときは、いちばん最初の質問だけ出す（先に全部見えてしまわないように）
       if (!f.schedule && list.length > 1) { totalAll = list.length; list = list.slice(0, 1); }
       questions = list;
-      answered = new Set([...(data.answered || []), ...loadLocal()]);
-      lastAnswers = Object.assign({}, loadLast(), data.answers || {});
+      // 回答シートが正。新しいApps Scriptなら、端末に残った記録は使わない（シートを消したら、質問も最初に戻る）
+      if (data.answers) {
+        answered = new Set(data.answered || []);
+        lastAnswers = data.answers;
+      } else {
+        answered = new Set([...(data.answered || []), ...loadLocal()]);
+        lastAnswers = loadLast();
+      }
       saveLocal();
       showNext();
       initHistory();
