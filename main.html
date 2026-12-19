@@ -9,9 +9,11 @@
   <script src="config.js"></script>
   <script src="auth.js"></script>
   <script>requireAuth();</script>
+  <script>try { if (sessionStorage.getItem("dp_door") === "1") { document.documentElement.classList.add("from-door"); sessionStorage.removeItem("dp_door"); } } catch (e) {}</script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="veil"></div>
   <main class="main">
     <header class="hero">
       <div class="eyebrow">une soirée pour deux</div>
@@ -35,6 +37,7 @@
   </main>
 
   <script src="venue.js"></script>
+  <script src="options.js"></script>
   <script>
     const cfg = window.SITE_CONFIG;
     const stage = document.getElementById("stage");
@@ -104,6 +107,31 @@
       }
     }
 
+    // ===== アクセス回数と滞在時間（Apps Script が対応しているときだけ）=====
+    function startTracking() {
+      const ua = navigator.userAgent;
+      const device = (/Line\//i.test(ua) ? "LINE内 " : "") +
+        (/iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "その他");
+      const vid = Math.random().toString(36).slice(2, 10);
+      let ms = 0, since = document.visibilityState === "visible" ? Date.now() : null;
+      let n = 1;
+      try { n = (parseInt(localStorage.getItem("dp_visits") || "0", 10) || 0) + 1; localStorage.setItem("dp_visits", String(n)); } catch (e) {}
+      const send = (type, extra) => {
+        const total = ms + (since ? Date.now() - since : 0);
+        const body = JSON.stringify(Object.assign({ kind: "access", type, visitId: vid, seconds: Math.round(total / 1000), device }, extra || {}));
+        try {
+          if (type === "leave" && navigator.sendBeacon) { navigator.sendBeacon(cfg.gasUrl, new Blob([body], { type: "text/plain;charset=UTF-8" })); return; }
+          fetch(cfg.gasUrl, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+        } catch (e) {}
+      };
+      send("open", { visitNo: n });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") { if (since) { ms += Date.now() - since; since = null; } send("leave"); }
+        else if (!since) since = Date.now();
+      });
+      addEventListener("pagehide", () => { if (since) { ms += Date.now() - since; since = null; } send("leave"); });
+    }
+
     // ===== 読み込み =====
     async function load() {
       stage.innerHTML = `<div class="loading"><span></span><p>読み込み中…</p></div>`;
@@ -119,6 +147,7 @@
         stage.innerHTML = `<div class="qcard center"><p class="qtext small">うまく読み込めなかったみたい。<br>少し時間をおいて開き直してね。</p><button class="btn" onclick="load()">もう一度</button></div>`;
         return;
       }
+      if (data.features && data.features.track) startTracking();
       questions = (data.questions || []).map(q => ({ ...q, type: TYPE_MAP[q.type] || "text" }));
       answered = new Set([...(data.answered || []), ...loadLocal()]);
       saveLocal();
@@ -132,6 +161,51 @@
       renderQuestion(q);
     }
 
+    // ===== くわしい選択肢カード =====
+    function richCard(name, o) {
+      const rows = (o.rows || []).map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1]).replace(/、/g, "、<wbr>")}</dd>`).join("");
+      return `<div class="opt rich ${esc(o.theme || "om")}" role="button" tabindex="0" data-value="${esc(name)}">
+        <span class="stripe"><i></i><i></i><i></i></span><span class="tick"></span>
+        <span class="rhead"><span class="rname">${esc(name)}</span>${o.orig ? `<span class="rorig en">${esc(o.orig)}</span>` : ""}</span>
+        ${o.tag ? `<span class="rtag">${esc(o.tag)}</span>` : ""}
+        ${rows ? `<dl>${rows}</dl>` : ""}
+      </div>`;
+    }
+
+    // ===== 画像（送る前に縮小）=====
+    let imgState = [];
+    function shrink(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => {
+          const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+          const cv = document.createElement("canvas");
+          cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          URL.revokeObjectURL(url);
+          resolve(cv.toDataURL("image/jpeg", 0.85).split(",")[1]);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(); };
+        img.src = url;
+      });
+    }
+    function wireImages() {
+      imgState = [];
+      const f = document.getElementById("imgfile"), box = document.getElementById("thumbs");
+      if (!f) return;
+      const draw = () => {
+        box.innerHTML = imgState.map((im, i) => `<div class="t"><img src="data:image/jpeg;base64,${im.data}" alt=""><button type="button" data-i="${i}">×</button></div>`).join("");
+        box.querySelectorAll("button").forEach(b => b.onclick = () => { imgState.splice(+b.dataset.i, 1); draw(); });
+      };
+      f.addEventListener("change", async () => {
+        for (const file of [...f.files]) {
+          if (imgState.length >= 3) break;
+          try { imgState.push({ name: file.name, data: await shrink(file) }); } catch (e) {}
+        }
+        f.value = ""; draw();
+      });
+    }
+
     // ===== 質問カード =====
     function renderQuestion(q) {
       const num = questions.indexOf(q) + 1;
@@ -141,6 +215,10 @@
         const compact = q.options.length > 4 && q.options.every(o => o.length <= 6);
         body = `<div class="options ${q.type} ${compact ? "grid" : ""}">` + q.options.map(o =>
           `<button type="button" class="opt chip" data-value="${esc(o)}">${esc(o)}</button>`).join("") + `</div>`;
+        const info = window.OPTION_INFO || {};
+        if (q.options.length && q.options.every(o => info[o])) {
+          body = `<div class="options rich-list">` + q.options.map(o => richCard(o, info[o])).join("") + `</div>`;
+        }
         if (q.type === "multi" && !q.note) body = `<div class="hint">いくつでも選んでね</div>` + body;
       } else if (q.type === "slider") {
         const [l, r] = [q.options[0] || "", q.options[1] || ""];
@@ -155,6 +233,10 @@
       const commentBox = (q.comment && q.type !== "text")
         ? `<details class="comment"><summary>ひとこと添える（任意）</summary><textarea id="comment" maxlength="300"></textarea></details>` : "";
 
+      const imgBox = q.image ? `<div class="imgbox"><div class="imglbl">画像を送れるよ(任意)</div>
+        <label class="upload"><span class="plus">＋</span><span>写真を選ぶor撮る</span><input type="file" accept="image/*" multiple hidden id="imgfile"></label>
+        <div class="thumbs" id="thumbs"></div></div>` : "";
+
       stage.innerHTML = `
         <article class="qcard">
           <div class="qnum en">Question ${num}</div>
@@ -162,8 +244,9 @@
           ${q.note ? `<p class="qnote">${esc(q.note)}</p>` : ""}
           ${body}
           ${commentBox}
+          ${imgBox}
           <div class="actions">
-            <button class="btn" id="send" ${q.type === "slider" ? "" : "disabled"}>こたえる</button>
+            <button class="btn" id="send" ${q.type === "slider" ? "" : "disabled"}>送る</button>
           </div>
         </article>`;
 
@@ -177,6 +260,7 @@
       const free = document.getElementById("free");
       if (free) free.addEventListener("input", () => send.disabled = !free.value.trim());
 
+      wireImages();
       send.addEventListener("click", () => submit(q, send));
       window.scrollTo({ top: document.querySelector(".intro").offsetTop - 20, behavior: "smooth" });
     }
@@ -203,6 +287,7 @@
         comment: c ? c.value.trim() : "",
         userAgent: navigator.userAgent
       };
+      if (q.image && imgState.length) payload.images = imgState.map(im => ({ name: im.name, data: im.data }));
       try {
         if (cfg.gasUrl) {
           // GASはCORSヘッダーを返さないので no-cors + text/plain で送る
@@ -218,7 +303,7 @@
       } catch (e) {
         alert("送れなかったみたい。もう一度押してみてね。");
         btn.disabled = false;
-        btn.textContent = "こたえる";
+        btn.textContent = "送る";
       }
     }
 

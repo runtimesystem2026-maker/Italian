@@ -21,5 +21,5 @@ window.SITE_CONFIG = {
 
   // 画面に出す「全○問」の数（質問シートの数）
   // 質問が確定したらここを書き換える。0 にすると自動で数える
-  totalQuestions: 2
+  totalQuestions: 3
 };

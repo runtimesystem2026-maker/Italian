@@ -2,43 +2,107 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>Invitation</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="door.css">
 </head>
-<body>
-  <main class="login-wrap">
-    <form class="login-card" id="loginForm" autocomplete="off">
-      <div class="mark">pour toi</div>
-      <h1>Invitation</h1>
-      <p>合言葉を入れてね</p>
-      <input class="field" id="pw" type="password" placeholder="password" autofocus>
+<body class="door-page">
+  <div id="flash"></div>
+
+  <main id="lock">
+    <div class="moon"></div>
+    <div class="cap"><span class="en">a little something for you</span><p>合言葉で、扉がひらきます</p></div>
+
+    <div class="door-wrap" id="doorWrap">
+      <div class="door-frame"><div class="door-inner">
+        <div class="light"><div class="rays"></div><div class="sparks" id="sparks"></div></div>
+        <div class="leaf l">
+          <i class="strap" style="top:45.4%"></i><i class="strap" style="top:90.6%"></i>
+          <div class="panel p1">✦</div><div class="panel p2"></div><i class="handle"></i>
+        </div>
+        <div class="leaf r">
+          <i class="strap" style="top:45.4%"></i><i class="strap" style="top:90.6%"></i>
+          <div class="panel p1">✦</div><div class="panel p2"></div><i class="handle"></i>
+        </div>
+        <div class="seam"></div>
+      </div></div>
+    </div>
+
+    <form class="pw-form" id="loginForm" autocomplete="off">
+      <div class="pw-row">
+        <input id="pw" type="password" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="合言葉" aria-label="合言葉">
+        <button class="door-btn" type="submit">ひらく</button>
+      </div>
       <div class="error" id="err"></div>
-      <button class="btn" type="submit">ENTER</button>
     </form>
   </main>
 
   <script src="config.js"></script>
   <script src="auth.js"></script>
   <script>
-    const form = document.getElementById("loginForm");
-    const pw = document.getElementById("pw");
-    const err = document.getElementById("err");
+    const $ = id => document.getElementById(id);
+    function setVh() { document.documentElement.style.setProperty("--vh", innerHeight * 0.01 + "px"); }
+    setVh(); addEventListener("resize", setVh);
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      err.textContent = "";
-      if (await tryLogin(pw.value)) {
-        location.href = "main.html";
-      } else {
-        err.textContent = "合言葉がちがうみたい";
-        form.classList.remove("shake");
-        void form.offsetWidth;
-        form.classList.add("shake");
-        pw.select();
+    // 戻るボタンで戻ってきたときは、最初の状態からやり直す
+    addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+
+    let busy = false;
+
+    function sparks() {
+      const box = $("sparks");
+      for (let i = 0; i < 34; i++) {
+        const e = document.createElement("i"), z = 2 + Math.random() * 3;
+        e.style.cssText = `left:${10 + Math.random() * 80}%;top:${40 + Math.random() * 50}%;width:${z}px;height:${z}px;animation-delay:${Math.random() * 1.8}s;animation-duration:${2.2 + Math.random() * 2}s`;
+        box.appendChild(e);
       }
-    });
+    }
+
+    // 扉が開く → 光の中へ → main.html へ（毎回この演出を見せる）
+    function playDoor() {
+      if (busy) return;
+      busy = true;
+      $("pw").blur();
+      $("err").textContent = "";
+      $("lock").classList.add("opening");
+      sparks();
+      setTimeout(() => $("doorWrap").classList.add("enter"), 1500);
+      setTimeout(() => $("flash").classList.add("on"), 2300);
+      setTimeout(() => {
+        try { sessionStorage.setItem("dp_door", "1"); } catch (e) {}
+        location.href = "main.html";
+      }, 2950);
+    }
+
+    // 一度入ったことのある端末：合言葉が入った状態で扉を出し、少し置いて自動で開く
+    const known = getKnown();
+    if (known) {
+      const pw = $("pw");
+      pw.value = "•".repeat(known.n || 6);
+      pw.readOnly = true;
+      $("loginForm").addEventListener("submit", e => { e.preventDefault(); clearTimeout(auto); enterKnown(); });
+      function enterKnown() { autoLogin(); playDoor(); }
+      var auto = setTimeout(enterKnown, 1700);
+    } else {
+      $("loginForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        if (busy) return;
+        const form = $("loginForm"), pw = $("pw");
+        $("err").textContent = "";
+        const v = pw.value.trim().toLowerCase();
+        if (await tryLogin(v)) {
+          remember(v.length);
+          playDoor();
+        } else {
+          $("err").textContent = "合言葉がちがうみたい";
+          const w = $("doorWrap");
+          w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
+          pw.select();
+        }
+      });
+    }
   </script>
 </body>
 </html>
