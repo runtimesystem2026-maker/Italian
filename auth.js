@@ -1,5 +1,6 @@
 // ===== 認証まわり =====
-const AUTH_KEY = "dp_session";
+const AUTH_KEY = "dp_sess";
+const SESSION_MS = 6 * 60 * 60 * 1000;   // ログインの有効時間：6時間
 
 async function sha256(text) {
   // 一部のアプリ内ブラウザでは crypto.subtle が使えないので、その場合は予備の計算を使う
@@ -43,33 +44,38 @@ function sha256Js(str) {
 async function tryLogin(password) {
   const hash = await sha256(password.trim());
   if (hash === window.SITE_CONFIG.passwordHash) {
-    sessionStorage.setItem(AUTH_KEY, hash);
+    startSession();
     return true;
   }
   return false;
 }
 
-// メイン画面用：セッションがなければGoogleへ飛ばす
-function requireAuth() {
-  let ok = false;
+// ログインの記録（合言葉は入れない）：ハッシュと、ログインした時刻
+function startSession() {
+  try { localStorage.setItem(AUTH_KEY, JSON.stringify({ h: window.SITE_CONFIG.passwordHash, t: Date.now() })); } catch (e) {}
+}
+function sessionValid() {
   try {
-    ok = sessionStorage.getItem(AUTH_KEY) === window.SITE_CONFIG.passwordHash;
-  } catch (e) { ok = false; }
-  // 前に入ったことがある端末は、セッションが切れていても、Googleへは飛ばさない
-  if (!ok) {
-    try {
-      const k = JSON.parse(localStorage.getItem("dp_known") || "null");
-      if (k && k.h === window.SITE_CONFIG.passwordHash) {
-        sessionStorage.setItem(AUTH_KEY, window.SITE_CONFIG.passwordHash);
-        ok = true;
-      }
-    } catch (e) {}
-  }
-  if (!ok) {
-    location.replace(window.SITE_CONFIG.fallbackUrl);
+    const v = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+    return !!v && v.h === window.SITE_CONFIG.passwordHash && Date.now() - v.t < SESSION_MS && Date.now() >= v.t;
+  } catch (e) { return false; }
+}
+
+// メイン画面用：ログインしていない（または6時間たった）ら、ログイン画面に戻す
+function requireAuth() {
+  if (!sessionValid()) {
+    try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+    location.replace("index.html");
     return false;
   }
   document.documentElement.classList.add("authed");
+  // 開いたままでも、6時間たったらログイン画面に戻す（アプリに戻ってきたとき確認）
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && !sessionValid()) {
+      try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+      location.replace("index.html");
+    }
+  });
   return true;
 }
 
@@ -86,6 +92,4 @@ function getKnown() {
   } catch (e) { return null; }
 }
 // 記憶があるときだけ、合言葉の入力なしでセッションを作る
-function autoLogin() {
-  try { sessionStorage.setItem(AUTH_KEY, window.SITE_CONFIG.passwordHash); } catch (e) {}
-}
+function autoLogin() { startSession(); }
