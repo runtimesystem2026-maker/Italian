@@ -70,7 +70,7 @@
           <div class="qnum en">Question 1</div>
           <h2 class="qtext">${esc(Q.text)}</h2>
           <div class="options rich-list">${Q.options.map(o => richCard(o, info[o] || {})).join("")}</div>
-          <div class="gfield"><label class="lbl" for="comment">ひとこと（任意）</label>
+          <div class="gfield"><label class="lbl" for="comment">メッセージ(任意)</label>
             <textarea id="comment" maxlength="300"></textarea></div>
           ${canImage ? `<div class="imgbox"><div class="imglbl">画像を送れるよ(任意)</div>
             <label class="upload"><span class="plus">＋</span><span>写真を選ぶor撮る</span><input type="file" accept="image/*" multiple hidden id="imgfile"></label>
@@ -130,15 +130,20 @@
       }
     }
 
+    // 選んだお店に合わせて、お礼の言葉を変える（イタリアン→イタリア語／フレンチ→フランス語／お任せ→英語）
+    function thanksWord(answer) {
+      if (answer.indexOf("イタリアン") === 0) return "Grazie.";
+      if (answer.indexOf("お任せ") === 0) return "Thank you.";
+      return "Merci.";
+    }
+
     function renderThanks(answer) {
       stage.innerHTML = `
         <article class="qcard center thanks-card">
-          <div class="merci en">Merci.</div>
+          <div class="merci en">${esc(thanksWord(answer))}</div>
           <p class="echo">${esc(answer)}</p>
-          <p class="qnote">受け取ったよ。<br>次の質問は、また数日後に。</p>
-          <div class="actions"><button class="btn" id="redo" style="min-width:0;padding:11px 30px;font-size:13px">答えを変える</button></div>
+          <p class="qnote">受け取ったよ。<br>次の質問は<br>また明日24時以降にご来店ください</p>
         </article>`;
-      document.getElementById("redo").addEventListener("click", renderForm);
     }
 
     // ===== アクセス回数と滞在時間（Apps Script が対応しているときだけ）=====

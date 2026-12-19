@@ -18,45 +18,107 @@
   filter: drop-shadow(0 0 10px rgba(160, 200, 255, .75));
   opacity: .92; transition: opacity .7s;
 }
-.cap { text-align: center; transition: opacity .7s; animation: rise .9s ease both; }
+.cap { text-align: center; transition: opacity .7s; animation: rise .9s ease backwards; }
 .cap .en { display: block; font-size: 18px; font-style: italic; color: var(--sky); letter-spacing: .14em; }
 .cap p { font-size: 12px; color: var(--mist); letter-spacing: .22em; margin-top: 2px; }
 
 .door-wrap {
-  --w: min(80vw, 330px, calc((var(--vh, 1vh) * 100 - 235px) / 1.62));
-  position: relative; width: var(--w); height: calc(var(--w) * 1.62);
-  flex: none; transform-origin: 50% 56%;
-  transition: transform 1.5s cubic-bezier(.6, 0, .9, .5);
-  animation: rise 1.1s .15s ease both;
+  --w: min(92vw, 380px, calc((var(--vh, 1vh) * 100 - 215px) / 1.2));
+  position: relative; width: var(--w); height: calc(var(--w) * 1.2);
+  flex: none; transform-origin: 50% 54%;
+  transition: transform 1.6s cubic-bezier(.6, 0, .9, .5);
+  animation: rise 1.1s .15s ease backwards;
 }
 .door-wrap::after {
-  content: ""; position: absolute; left: -12%; right: -12%; bottom: -20px; height: 34px;
-  background: radial-gradient(closest-side, rgba(91, 157, 255, .4), transparent);
-  filter: blur(6px); pointer-events: none;
+  content: ""; position: absolute; left: -8%; right: -8%; bottom: -16px; height: 30px;
+  background: radial-gradient(closest-side, rgba(255, 190, 110, .32), transparent);
+  filter: blur(7px); pointer-events: none;
 }
-.door-wrap.enter { transform: scale(9); }
+.door-wrap.enter { transform: scale(8); }
+.door-wrap.enter .rays { animation-play-state: paused; }
+.door-wrap.enter .sparks { display: none; }
+/* 光の中へ進むときは、まわりを先に消して描画を軽くする */
+.sign, .win, .pil, .lamp, .cornice, .step { transition: opacity .7s; }
+.door-wrap.enter .sign, .door-wrap.enter .win, .door-wrap.enter .pil, .door-wrap.enter .lamp,
+.door-wrap.enter .cornice, .door-wrap.enter .step { opacity: 0; }
 .door-wrap.shake { animation: dshake .5s; }
 @keyframes dshake {
   0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); }
   40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); }
 }
 
-.door-frame {
+/* ---- 店先（コバルトブルーの壁・金の文字・あたたかい窓）---- */
+.shop {
   position: absolute; left: 0; right: 0; top: 0; bottom: 0;
-  border-radius: calc(var(--w) / 2) calc(var(--w) / 2) 6px 6px;
-  padding: calc(var(--w) * .04);
-  background: linear-gradient(160deg, #6d4b2d, #2b1b0f 45%, #54381f);
-  box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 0 46px rgba(91,157,255,.28), 0 30px 60px rgba(0,0,0,.65), inset 0 0 0 2px rgba(255,220,170,.12);
+  background: linear-gradient(#123aa6, #0a2272);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 50px rgba(60, 110, 255, .35), 0 26px 60px rgba(0,0,0,.6);
 }
-.door-inner {
-  position: relative; width: 100%; height: 100%;
-  border-radius: calc(var(--w) * .46) calc(var(--w) * .46) 2px 2px;
-  overflow: hidden; perspective: 1100px; background: #050a18;
+.cornice {
+  position: absolute; left: -2%; right: -2%; top: 0; height: 4%;
+  background: linear-gradient(#2a5be0, #123aa6);
+  border-bottom: 2px solid #0a1d66;
+  box-shadow: 0 4px 10px rgba(0,0,0,.5), inset 0 -3px 0 rgba(232,194,122,.38);
+}
+.cornice::after {
+  content: ""; position: absolute; left: 2%; right: 2%; bottom: 3px; height: 28%;
+  background: repeating-linear-gradient(90deg, rgba(232,194,122,.4) 0 4px, transparent 4px 9px);
+}
+.sign {
+  position: absolute; left: 0; right: 0; top: 4%; height: 12.5%;
+  display: flex; align-items: center; justify-content: space-between; gap: 2%; padding: 0 2.5%;
+  background: linear-gradient(#143cae, #0d2a82);
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,.35);
+}
+.sign span {
+  font-family: var(--serif-en); color: #f0cf8c; text-align: center; white-space: nowrap;
+  text-shadow: 0 0 10px rgba(232,194,122,.55);
+  border: 1px solid rgba(232,194,122,.45); padding: 2.2% 0;
+}
+.sign .sl, .sign .sr { flex: 0 0 22%; font-size: calc(var(--w) * .03); letter-spacing: .14em; }
+.sign .sm { flex: 1; font-size: calc(var(--w) * .056); letter-spacing: .12em; font-weight: 500; }
+
+.bay { position: absolute; left: 0; right: 0; top: 16.5%; bottom: 4%; display: flex; }
+.win {
+  flex: 0 0 23%; position: relative; margin: 6% 0 7%; overflow: hidden;
+  border: calc(var(--w) * .014) solid #1f4fd0;
+  box-shadow: inset 0 0 0 2px rgba(232,194,122,.42), 0 0 26px rgba(255,190,110,.3);
+  background: radial-gradient(ellipse at 50% 75%, #ffdca0 0%, #f1a64f 50%, #7a3d12 100%);
+}
+.win::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 2;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 2px), #123aa6 calc(50% - 2px) calc(50% + 2px), transparent 0),
+    linear-gradient(0deg, transparent calc(38% - 2px), #123aa6 calc(38% - 2px) calc(38% + 2px), transparent 0);
+}
+.wares {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 30%; z-index: 1;
+  background:
+    repeating-linear-gradient(90deg, rgba(48,20,6,.8) 0 9px, transparent 9px 15px) 0 100% / 100% 60% no-repeat,
+    linear-gradient(transparent, rgba(60,26,8,.55));
+}
+.pil { flex: 0 0 4%; background: linear-gradient(90deg, #0a2272, #2556d6 50%, #0a2272); box-shadow: inset 0 0 0 1px rgba(232,194,122,.28); }
+.lamp {
+  position: absolute; top: 5%; width: calc(var(--w) * .028); height: calc(var(--w) * .05); z-index: 4;
+  background: linear-gradient(#ffe6b0, #f0b45a); border: 1px solid #c99a40; border-radius: 2px;
+  box-shadow: 0 0 18px 8px rgba(255,200,120,.5);
+}
+.lamp.l { left: calc(25% - var(--w) * .014); } .lamp.r { left: calc(75% - var(--w) * .014); }
+
+.entry {
+  flex: 0 0 46%; position: relative; margin-top: 3%;
+  padding: calc(var(--w) * .012);
+  background: linear-gradient(#2556d6, #0d2a82);
+  box-shadow: inset 0 0 0 2px rgba(232,194,122,.45);
+}
+.door-inner { position: relative; width: 100%; height: 100%; overflow: hidden; perspective: 900px; background: #050a18; }
+.step {
+  position: absolute; left: -4%; right: -4%; bottom: 0; height: 4%;
+  background: linear-gradient(#323a58, #10131f); box-shadow: 0 0 34px rgba(255,190,110,.28);
 }
 
 .light {
   position: absolute; left: 0; right: 0; top: 0; bottom: 0; opacity: 0; transition: opacity .5s;
-  background: radial-gradient(60% 55% at 50% 62%, #fff 0%, #dcebff 20%, #7fb0ff 46%, rgba(20,50,120,.95) 78%, #061030 100%);
+  background: radial-gradient(70% 55% at 50% 62%, #fff 0%, #dcebff 20%, #7fb0ff 46%, rgba(20,50,120,.95) 78%, #061030 100%);
 }
 .opening .light { opacity: 1; }
 .rays {
@@ -73,55 +135,50 @@
 }
 @keyframes dup { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-130px); } }
 
+/* ---- ガラスの両開きドア ---- */
 .leaf {
   position: absolute; top: 0; bottom: 0; width: 50.3%;
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
   transition: transform 2.4s cubic-bezier(.45, .05, .2, 1);
-  background:
-    repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 5px, rgba(0,0,0,.11) 5px 6px, rgba(255,230,190,.035) 6px 11px),
-    repeating-linear-gradient(90deg, rgba(0,0,0,.09) 0 23px, rgba(0,0,0,0) 23px 41px),
-    linear-gradient(180deg, #5d3c21, #3b2514 50%, #4b301b);
+  background: linear-gradient(180deg, #1c4cc9, #0f2f94 60%, #0c2680);
 }
-.leaf::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.35), transparent 30%, transparent 80%, rgba(0,0,0,.3)); }
-.leaf.l { left: 0; transform-origin: 0 50%; box-shadow: inset -1px 0 0 rgba(0,0,0,.7); }
-.leaf.r { right: 0; transform-origin: 100% 50%; box-shadow: inset 1px 0 0 rgba(0,0,0,.7); }
+.leaf.l { left: 0; transform-origin: 0 50%; box-shadow: inset -1px 0 0 rgba(0,0,0,.6), inset 0 0 0 2px rgba(232,194,122,.35); }
+.leaf.r { right: 0; transform-origin: 100% 50%; box-shadow: inset 1px 0 0 rgba(0,0,0,.6), inset 0 0 0 2px rgba(232,194,122,.35); }
+.pane {
+  position: absolute; left: 9%; right: 9%; top: 6%; height: 58%; overflow: hidden;
+  border: 2px solid #1a45c0; box-shadow: inset 0 0 0 1px rgba(232,194,122,.5);
+  background: radial-gradient(ellipse at 50% 80%, #ffdca0 0%, #f1a64f 55%, #8a4513 100%);
+}
+.pane::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1.5px), #123aa6 calc(50% - 1.5px) calc(50% + 1.5px), transparent 0),
+    linear-gradient(0deg, transparent calc(50% - 1.5px), #123aa6 calc(50% - 1.5px) calc(50% + 1.5px), transparent 0);
+}
+.kick {
+  position: absolute; left: 9%; right: 9%; top: 69%; height: 24%; border-radius: 3px;
+  background: linear-gradient(145deg, rgba(0,0,0,.15), rgba(0,0,0,.34));
+  box-shadow: inset 0 0 0 1px rgba(232,194,122,.45), inset 2px 3px 8px rgba(0,0,0,.5);
+}
+.plate { position: absolute; left: 0; right: 0; bottom: 0; height: 3.5%; background: linear-gradient(#f0cf8c, #a8782a); }
+.bar {
+  position: absolute; top: 40%; width: calc(var(--w) * .014); height: calc(var(--w) * .11); border-radius: 3px; z-index: 3;
+  background: linear-gradient(90deg, #f6dc9f, #b8862d); box-shadow: 0 2px 5px rgba(0,0,0,.55), 0 0 8px rgba(232,194,122,.4);
+}
+.l .bar { right: 7%; } .r .bar { left: 7%; }
 .leaf.l::before, .leaf.r::before { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 4; pointer-events: none; }
-.leaf.l::before { background: linear-gradient(90deg, rgba(110,165,255,.26), transparent 32%); }
-.leaf.r::before { background: linear-gradient(270deg, rgba(110,165,255,.26), transparent 32%); }
+.leaf.l::before { background: linear-gradient(90deg, rgba(120,170,255,.22), transparent 32%); }
+.leaf.r::before { background: linear-gradient(270deg, rgba(120,170,255,.22), transparent 32%); }
 .opening .leaf.l { transform: rotateY(104deg); }
 .opening .leaf.r { transform: rotateY(-104deg); }
-
-.panel {
-  position: absolute; left: 12%; right: 12%; border-radius: 6px;
-  background: linear-gradient(145deg, rgba(0,0,0,.18), rgba(0,0,0,.36));
-  box-shadow: inset 0 0 0 1px rgba(255,225,180,.15), inset 2px 3px 10px rgba(0,0,0,.6), 1px 1px 0 rgba(255,235,200,.12);
-}
-.p1 {
-  top: 17%; height: 27%; display: flex; align-items: center; justify-content: center;
-  color: var(--door-gold); font-size: calc(var(--w) * .1); text-shadow: 0 0 12px rgba(232,194,122,.65);
-}
-.l .p1 { border-top-left-radius: calc(var(--w) * .36); }
-.r .p1 { border-top-right-radius: calc(var(--w) * .36); }
-.p2 { top: 50%; height: 38%; }
-.strap {
-  position: absolute; left: 0; right: 0; height: 2.6%;
-  background: radial-gradient(circle, #a3b0c9 0 1.6px, transparent 2.5px) 0 50% / 26px 100% repeat-x, linear-gradient(#262c3c, #0d1018);
-  box-shadow: 0 1px 0 rgba(130,170,255,.18), 0 3px 6px rgba(0,0,0,.5);
-}
-.handle {
-  position: absolute; top: 56%; width: calc(var(--w) * .095); height: calc(var(--w) * .095);
-  border-radius: 50%; border: 3px solid; border-color: #f0cf8c #8a6420 #5b3f10 #dcb263;
-  box-shadow: 0 3px 6px rgba(0,0,0,.6), 0 0 10px rgba(232,194,122,.35); z-index: 3;
-}
-.l .handle { right: 7%; } .r .handle { left: 7%; }
 .seam {
   position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; z-index: 5;
-  background: linear-gradient(transparent, rgba(170,205,255,.95), transparent);
+  background: linear-gradient(transparent, rgba(255,226,170,.95), transparent);
   filter: blur(1px); transition: opacity .4s;
 }
 .opening .seam { opacity: 0; }
 
-.pw-form { width: min(86vw, 350px); transition: opacity .7s; animation: rise .9s .35s ease both; }
+.pw-form { width: min(86vw, 350px); transition: opacity .7s; animation: rise .9s .35s ease backwards; }
 .pw-row { display: flex; gap: 8px; }
 .pw-form input {
   flex: 1; min-width: 0; padding: 13px 16px;
