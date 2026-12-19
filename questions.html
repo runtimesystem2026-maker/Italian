@@ -266,7 +266,7 @@
     function waitingText() {
       return upcoming() > 0
         ? `質問はあと${upcoming()}問<br>また明日のご来店をお待ちしています`
-        : `これで全部。ありがとう。<br>あとは当日を楽しみに。`;
+        : ``;
     }
 
     // 答えた質問の一覧と「修正する」ボタン
@@ -279,6 +279,11 @@
           ${a && a.answer ? `<div class="rv-a">${esc(a.answer)}</div>` : ""}
           <button type="button" class="linkbtn" data-edit="${esc(q.id)}">回答を修正する</button></div>`;
       }).join("") + `</section>`;
+    }
+    // 最後の質問まで答えたあとの、おしまいのあいさつ
+    function closingBlock() {
+      if (upcoming() > 0 || pending().length > 0) return "";
+      return `<p class="closing">ご回答ありがとうございます<br>前日までに待ち合わせの時間と場所を<br>LINEでご連絡いたします</p>`;
     }
     function bindReview() {
       root.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => {
@@ -300,10 +305,12 @@
           <div class="merci en">${esc(thanksWord(answer))}</div>
           <p class="echo">${esc(answer)}</p>
           <p class="qnote ok">${wasEdit ? "修正を承りました" : "承りました"}</p>
-          ${next ? "" : `<p class="qnote wait">${waitingText()}</p>`}
+          ${next || !waitingText() ? "" : `<p class="qnote wait">${waitingText()}</p>`}
         </article>
-        ${next ? `<div id="carry" class="carry"></div>` : reviewBlock()}`;
+        ${next ? `<div id="carry" class="carry"></div>` : reviewBlock() + closingBlock()}`;
       bindReview();
+      // 送ったあとは、お礼（選んだ答え）が見える位置まで戻す
+      window.scrollTo({ top: 0, behavior: "smooth" });
       if (next) {
         // 繰り越しの質問は、お礼のすぐ下にそのまま出して答えられるようにする
         stage = document.getElementById("carry");
@@ -317,7 +324,7 @@
         <article class="qcard center thanks-card">
           <div class="merci en">${upcoming() > 0 ? "À bientôt." : "Merci."}</div>
           <p class="qnote ok">${upcoming() > 0 ? "承りました" : ""}</p><p class="qnote wait">${waitingText()}</p>
-        </article>${reviewBlock()}`;
+        </article>${reviewBlock()}${closingBlock()}`;
       bindReview();
     }
 
