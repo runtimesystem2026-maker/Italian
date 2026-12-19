@@ -210,43 +210,81 @@ html.guard.authed body { visibility: visible; }
 .plan .meta { font-size: 12px; color: var(--mist); display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .plan .desc { font-size: 13.5px; color: rgba(238,244,255,.86); margin-top: 8px; }
 
-.decide {
-  margin: 56px auto 0; max-width: 520px; text-align: center;
-  animation: rise 1s ease both .2s;
+
+/* ===== カウントダウン・案内 ===== */
+.countdown { margin-top: 18px; font-size: 13px; color: var(--mist); letter-spacing: .15em; }
+.countdown .en { font-size: 18px; color: var(--ice); }
+.countdown b { font-family: var(--serif-en); font-weight: 500; font-size: 30px; color: var(--sky); margin: 0 4px; }
+
+.intro { text-align: center; margin: -20px auto 40px; max-width: 520px; animation: rise 1s ease both .15s; }
+.intro p { font-size: 14px; color: var(--mist); line-height: 2.1; }
+.progress { margin-top: 26px; }
+.progress-label { font-size: 12px; color: var(--mist); letter-spacing: .15em; }
+.progress-label b { font-family: var(--serif-en); font-weight: 500; font-size: 18px; color: var(--ice); }
+.dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.dots span { width: 7px; height: 7px; border-radius: 50%; border: 1px solid rgba(156,195,255,.55); transition: all .5s; }
+.dots span.on { background: var(--sky); border-color: var(--sky); box-shadow: 0 0 10px rgba(156,195,255,.8); }
+
+/* ===== 質問カード ===== */
+.stage { min-height: 300px; }
+.qcard {
+  max-width: 560px; margin: 0 auto; padding: 40px 28px 36px;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 4px;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 30px 80px rgba(0,0,0,.25);
+  animation: rise .7s ease both;
 }
-.decide label { display: block; font-size: 13px; color: var(--mist); margin-bottom: 10px; }
-.decide textarea {
-  width: 100%; min-height: 90px; padding: 14px 16px;
-  font: inherit; font-size: 14px; color: var(--ice);
-  background: rgba(255,255,255,.05);
-  border: 1px solid var(--line); border-radius: 4px;
+.qcard.wide { max-width: 1040px; background: transparent; border: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; }
+.qcard.center { text-align: center; }
+.qnum { text-align: center; font-style: italic; font-size: 15px; color: var(--sky); letter-spacing: .25em; }
+.qtext { text-align: center; font-weight: 500; font-size: 20px; line-height: 1.7; margin: 10px 0 6px; }
+.qtext.small { font-size: 16px; }
+.qnote { text-align: center; font-size: 13px; color: var(--mist); margin-bottom: 4px; }
+.hint { text-align: center; font-size: 12px; color: var(--sky); margin-top: 10px; }
+.qcard.wide .plans { margin-top: 28px; }
+
+.options { display: flex; flex-direction: column; gap: 12px; margin-top: 26px; }
+.chip {
+  width: 100%; padding: 16px 20px;
+  font: inherit; font-size: 15px; color: var(--ice);
+  background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 999px;
+  cursor: pointer; transition: all .25s;
+}
+.chip:hover { border-color: rgba(156,195,255,.55); }
+.chip.selected { background: rgba(156,195,255,.18); border-color: var(--sky); box-shadow: 0 0 0 1px var(--sky), 0 8px 30px rgba(90,150,255,.3); }
+
+.slider { margin: 34px 4px 6px; }
+.slider input { width: 100%; -webkit-appearance: none; appearance: none; height: 2px; background: linear-gradient(90deg, rgba(156,195,255,.3), var(--sky)); outline: none; }
+.slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--ice); box-shadow: 0 0 0 6px rgba(156,195,255,.25), 0 4px 14px rgba(0,0,0,.3); cursor: pointer; }
+.slider input::-moz-range-thumb { width: 26px; height: 26px; border: none; border-radius: 50%; background: var(--ice); cursor: pointer; }
+.slider-labels { display: flex; justify-content: space-between; margin-top: 14px; font-size: 13px; color: var(--mist); }
+
+.qcard textarea {
+  width: 100%; min-height: 110px; margin-top: 22px; padding: 14px 16px;
+  font: inherit; font-size: 16px; color: var(--ice);
+  background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 4px;
   outline: none; resize: vertical;
 }
-.decide textarea:focus { border-color: var(--sky); }
-.decide .chosen { margin-top: 22px; font-size: 13px; color: var(--mist); min-height: 1.6em; }
-.decide .chosen b { font-family: var(--serif-en); font-size: 18px; color: var(--ice); font-weight: 500; }
+.qcard textarea:focus { border-color: var(--sky); }
+.comment { margin-top: 20px; text-align: center; }
+.comment summary { font-size: 12px; color: var(--mist); cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(156,195,255,.4); }
+.comment summary::-webkit-details-marker { display: none; }
+.comment textarea { min-height: 80px; margin-top: 12px; }
+.qcard.wide .comment { max-width: 520px; margin: 32px auto 0; }
 
-/* 送信完了 */
-.thanks {
-  position: fixed; inset: 0; z-index: 10;
-  display: grid; place-items: center; padding: 24px;
-  background: rgba(7, 13, 26, .55);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  opacity: 0; pointer-events: none; transition: opacity .5s;
-}
-.thanks.show { opacity: 1; pointer-events: auto; }
-.thanks .card {
-  max-width: 400px; width: 100%; padding: 48px 32px; text-align: center;
-  background: linear-gradient(160deg, rgba(30, 60, 115, .85), rgba(12, 26, 51, .9));
-  border: 1px solid var(--line); border-radius: 4px;
-}
-.thanks h2 { font-family: var(--serif-en); font-weight: 400; font-size: 40px; margin-bottom: 8px; }
-.thanks p { font-size: 14px; color: var(--mist); }
-.thanks .pick { margin-top: 20px; font-family: var(--serif-en); font-size: 24px; color: var(--sky); }
+.actions { text-align: center; }
+.actions .btn { margin-top: 30px; min-width: 200px; letter-spacing: .25em; font-family: var(--serif-ja); font-size: 14px; }
 
-.note { margin-top: 10px; font-size: 11px; color: rgba(238,244,255,.45); }
+.merci { font-size: 46px; line-height: 1.2; }
+.echo { margin: 14px 0 10px; font-family: var(--serif-en); font-size: 20px; color: var(--sky); }
+
+.loading { text-align: center; padding: 60px 0; color: var(--mist); font-size: 13px; }
+.loading span { display: inline-block; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(156,195,255,.25); border-top-color: var(--sky); animation: spin 1s linear infinite; margin-bottom: 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 600px) {
+  .qcard { padding: 34px 20px 30px; }
+  .qtext { font-size: 18px; }
   .main { padding-top: 56px; }
   .plan .visual { height: 140px; }
 }

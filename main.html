@@ -17,99 +17,234 @@
       <div class="eyebrow">une soirée pour deux</div>
       <h1 id="title"></h1>
       <p id="subtitle"></p>
+      <div class="countdown" id="countdown"></div>
       <div class="divider"></div>
     </header>
 
-    <section class="plans" id="plans"></section>
-
-    <section class="decide">
-      <label for="msg">ひとことあれば（任意）</label>
-      <textarea id="msg" maxlength="300" placeholder="何時ごろがいい、など"></textarea>
-      <div class="chosen" id="chosen">お店をひとつ選んでね</div>
-      <button class="btn" id="send" disabled>DÉCIDER</button>
-      <div class="note" id="note"></div>
+    <section class="intro">
+      <p>ゆっくり考えてね。<br>1日で全部答えなくて大丈夫。<br>思いついたときに、ひとつずつ。</p>
+      <div class="progress">
+        <div class="progress-label">全 <b id="total">-</b> 問 ・ <span id="done">0</span> 問こたえてくれた</div>
+        <div class="dots" id="dots"></div>
+      </div>
     </section>
-  </main>
 
-  <div class="thanks" id="thanks">
-    <div class="card">
-      <h2>Merci.</h2>
-      <p>受け取りました。<br>当日、楽しみにしてるね。</p>
-      <div class="pick" id="pick"></div>
-    </div>
-  </div>
+    <section id="stage" class="stage"></section>
+  </main>
 
   <script src="plans.js"></script>
   <script>
     const cfg = window.SITE_CONFIG;
-    document.getElementById("title").textContent = cfg.title;
-    document.getElementById("subtitle").textContent = cfg.subtitle;
+    const stage = document.getElementById("stage");
+    const LS_KEY = "dp_answered";
+    const TYPE_MAP = { "選択": "choice", "複数選択": "multi", "スライダー": "slider", "記述": "text" };
 
-    const wrap = document.getElementById("plans");
-    const chosen = document.getElementById("chosen");
-    const sendBtn = document.getElementById("send");
-    let selected = null;
+    // サイト側で必ず最初に出す「お店選び」
+    const PLAN_QUESTION = { id: "plan", type: "plan", text: "まずは、行きたいお店を選んでね", note: "", comment: true };
+
+    let questions = [];
+    let answered = new Set();
 
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
-    window.PLANS.forEach((p, i) => {
-      const el = document.createElement("button");
-      el.type = "button";
-      el.className = "plan";
-      el.style.animationDelay = (0.15 + i * 0.12) + "s";
-      const visual = p.image
-        ? `<div class="visual" style="background-image:url('${esc(p.image)}')"><div class="check">✓</div></div>`
-        : `<div class="visual placeholder"><span>${esc(p.name.charAt(0))}</span><div class="check">✓</div></div>`;
-      el.innerHTML = `
-        ${visual}
-        <div class="body">
-          <div class="genre">${esc(p.genre)}</div>
-          <h2>${esc(p.name)}</h2>
-          <div class="meta"><span>${esc(p.area)}</span><span>${esc(p.time)}</span><span>${esc(p.price)}</span></div>
-          <div class="desc">${esc(p.description)}</div>
-        </div>`;
-      el.addEventListener("click", () => {
-        document.querySelectorAll(".plan").forEach(x => x.classList.remove("selected"));
-        el.classList.add("selected");
-        selected = p;
-        chosen.innerHTML = `選択中：<b>${esc(p.name)}</b>`;
-        sendBtn.disabled = false;
-      });
-      wrap.appendChild(el);
-    });
-
-    if (!cfg.gasUrl) {
-      document.getElementById("note").textContent = "※テストモード（記録先が未設定です）";
+    function loadLocal() {
+      try { return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch (e) { return []; }
+    }
+    function saveLocal() {
+      try { localStorage.setItem(LS_KEY, JSON.stringify([...answered])); } catch (e) {}
     }
 
-    sendBtn.addEventListener("click", async () => {
-      if (!selected) return;
-      sendBtn.disabled = true;
-      sendBtn.textContent = "...";
+    // ===== ヘッダー =====
+    document.getElementById("title").textContent = cfg.title;
+    document.getElementById("subtitle").textContent = cfg.subtitle;
+    (function countdown() {
+      const el = document.getElementById("countdown");
+      if (!cfg.meetDate) return;
+      const [y, m, d] = cfg.meetDate.split("-").map(Number);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diff = Math.round((new Date(y, m - 1, d) - today) / 86400000);
+      if (diff > 0) el.innerHTML = `<span class="en">${m}.${d}</span> まで あと <b>${diff}</b> 日`;
+      else if (diff === 0) el.innerHTML = `今日だね`;
+    })();
+
+    // ===== 進み具合 =====
+    function totalCount() { return cfg.totalQuestions || questions.length; }
+    function renderProgress() {
+      const total = totalCount();
+      const done = questions.filter(q => answered.has(q.id)).length;
+      document.getElementById("total").textContent = total;
+      document.getElementById("done").textContent = done;
+      const dots = document.getElementById("dots");
+      dots.innerHTML = "";
+      for (let i = 0; i < total; i++) {
+        const s = document.createElement("span");
+        if (i < done) s.className = "on";
+        dots.appendChild(s);
+      }
+    }
+
+    // ===== 読み込み =====
+    async function load() {
+      stage.innerHTML = `<div class="loading"><span></span><p>読み込み中…</p></div>`;
+      let data = { questions: [], answered: [] };
+      try {
+        if (cfg.gasUrl) {
+          const r = await fetch(cfg.gasUrl + "?t=" + Date.now());
+          data = await r.json();
+        } else if (window.DEMO_DATA) {
+          data = window.DEMO_DATA;
+        }
+      } catch (e) {
+        stage.innerHTML = `<div class="qcard center"><p class="qtext small">うまく読み込めなかったみたい。<br>少し時間をおいて開き直してね。</p><button class="btn" onclick="load()">もう一度</button></div>`;
+        return;
+      }
+      questions = [PLAN_QUESTION].concat(
+        (data.questions || []).map(q => ({ ...q, type: TYPE_MAP[q.type] || "text" }))
+      );
+      answered = new Set([...(data.answered || []), ...loadLocal()]);
+      saveLocal();
+      showNext();
+    }
+
+    function showNext() {
+      renderProgress();
+      const q = questions.find(q => !answered.has(q.id));
+      if (!q) return renderDone();
+      renderQuestion(q);
+    }
+
+    // ===== 質問カード =====
+    function renderQuestion(q) {
+      const num = questions.indexOf(q) + 1;
+      let body = "";
+
+      if (q.type === "plan") {
+        body = `<div class="plans">` + window.PLANS.map((p, i) => {
+          const visual = p.image
+            ? `<div class="visual" style="background-image:url('${esc(p.image)}')"><div class="check">✓</div></div>`
+            : `<div class="visual placeholder"><span>${esc(p.name.charAt(0))}</span><div class="check">✓</div></div>`;
+          return `<button type="button" class="plan opt" data-value="${esc(p.name)}" style="animation-delay:${0.1 + i * 0.1}s">
+            ${visual}
+            <div class="body">
+              <div class="genre">${esc(p.genre)}</div>
+              <h2>${esc(p.name)}</h2>
+              <div class="meta"><span>${esc(p.area)}</span><span>${esc(p.time)}</span><span>${esc(p.price)}</span></div>
+              <div class="desc">${esc(p.description)}</div>
+            </div></button>`;
+        }).join("") + `</div>`;
+      } else if (q.type === "choice" || q.type === "multi") {
+        body = `<div class="options ${q.type}">` + q.options.map(o =>
+          `<button type="button" class="opt chip" data-value="${esc(o)}">${esc(o)}</button>`).join("") + `</div>`;
+        if (q.type === "multi") body = `<div class="hint">いくつでも選んでね</div>` + body;
+      } else if (q.type === "slider") {
+        const [l, r] = [q.options[0] || "", q.options[1] || ""];
+        body = `<div class="slider">
+          <input type="range" min="1" max="5" step="1" value="3" id="range">
+          <div class="slider-labels"><span>${esc(l)}</span><span>${esc(r)}</span></div>
+        </div>`;
+      } else {
+        body = `<textarea id="free" maxlength="500" placeholder="ここに書いてね"></textarea>`;
+      }
+
+      const commentBox = (q.comment && q.type !== "text")
+        ? `<details class="comment"><summary>ひとこと添える（任意）</summary><textarea id="comment" maxlength="300"></textarea></details>` : "";
+
+      stage.innerHTML = `
+        <article class="qcard ${q.type === "plan" ? "wide" : ""}">
+          <div class="qnum en">Question ${num}</div>
+          <h2 class="qtext">${esc(q.text)}</h2>
+          ${q.note ? `<p class="qnote">${esc(q.note)}</p>` : ""}
+          ${body}
+          ${commentBox}
+          <div class="actions">
+            <button class="btn" id="send" ${q.type === "slider" ? "" : "disabled"}>こたえる</button>
+          </div>
+        </article>`;
+
+      const send = document.getElementById("send");
+      const opts = [...stage.querySelectorAll(".opt")];
+      opts.forEach(b => b.addEventListener("click", () => {
+        if (q.type === "multi") b.classList.toggle("selected");
+        else { opts.forEach(x => x.classList.remove("selected")); b.classList.add("selected"); }
+        send.disabled = !stage.querySelector(".opt.selected");
+      }));
+      const free = document.getElementById("free");
+      if (free) free.addEventListener("input", () => send.disabled = !free.value.trim());
+
+      send.addEventListener("click", () => submit(q, send));
+      window.scrollTo({ top: document.querySelector(".intro").offsetTop - 20, behavior: "smooth" });
+    }
+
+    function collectAnswer(q) {
+      if (q.type === "slider") {
+        const v = document.getElementById("range").value;
+        return `${v} / 5（${q.options[0] || ""} ← → ${q.options[1] || ""}）`;
+      }
+      if (q.type === "text") return document.getElementById("free").value.trim();
+      return [...stage.querySelectorAll(".opt.selected")].map(b => b.dataset.value).join("、");
+    }
+
+    async function submit(q, btn) {
+      const answer = collectAnswer(q);
+      if (!answer) return;
+      btn.disabled = true;
+      btn.textContent = "…";
+      const c = document.getElementById("comment");
       const payload = {
-        planId: selected.id,
-        planName: selected.name,
-        message: document.getElementById("msg").value,
+        qid: q.id,
+        question: q.text,
+        answer,
+        comment: c ? c.value.trim() : "",
         userAgent: navigator.userAgent
       };
       try {
         if (cfg.gasUrl) {
           // GASはCORSヘッダーを返さないので no-cors + text/plain で送る
           await fetch(cfg.gasUrl, {
-            method: "POST",
-            mode: "no-cors",
+            method: "POST", mode: "no-cors",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify(payload)
           });
         }
-        document.getElementById("pick").textContent = selected.name;
-        document.getElementById("thanks").classList.add("show");
+        answered.add(q.id);
+        saveLocal();
+        renderThanks(q, answer);
       } catch (e) {
-        alert("送信できませんでした。もう一度試してね。");
-        sendBtn.disabled = false;
-        sendBtn.textContent = "DÉCIDER";
+        alert("送れなかったみたい。もう一度押してみてね。");
+        btn.disabled = false;
+        btn.textContent = "こたえる";
       }
-    });
+    }
+
+    // ===== 回答後 =====
+    function renderThanks(q, answer) {
+      renderProgress();
+      const remain = questions.filter(x => !answered.has(x.id)).length;
+      stage.innerHTML = `
+        <article class="qcard center thanks-card">
+          <div class="merci en">Merci.</div>
+          <p class="echo">${esc(answer)}</p>
+          ${remain > 0
+            ? `<p class="qnote">受け取ったよ。続きはまた今度でも大丈夫。</p>
+               <div class="actions"><button class="btn" id="next">つぎの質問へ</button></div>`
+            : `<p class="qnote">これで全部。ありがとう。</p>
+               <div class="actions"><button class="btn" id="next">とじる</button></div>`}
+        </article>`;
+      document.getElementById("next").addEventListener("click", showNext);
+    }
+
+    function renderDone() {
+      renderProgress();
+      stage.innerHTML = `
+        <article class="qcard center thanks-card">
+          <div class="merci en">À bientôt.</div>
+          <p class="qtext small">全部こたえてくれてありがとう。</p>
+          <p class="qnote">あとは当日を楽しみに。<br>新しい質問が増えたら、またここに出てくるよ。</p>
+        </article>`;
+    }
+
+    load();
   </script>
 </body>
 </html>
