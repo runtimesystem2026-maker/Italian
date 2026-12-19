@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Invitation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="login-wrap">
+    <form class="login-card" id="loginForm" autocomplete="off">
+      <div class="mark">pour toi</div>
+      <h1>Invitation</h1>
+      <p>合言葉を入れてね</p>
+      <input class="field" id="pw" type="password" placeholder="password" autofocus>
+      <div class="error" id="err"></div>
+      <button class="btn" type="submit">ENTER</button>
+    </form>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    const form = document.getElementById("loginForm");
+    const pw = document.getElementById("pw");
+    const err = document.getElementById("err");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      err.textContent = "";
+      if (await tryLogin(pw.value)) {
+        location.href = "main.html";
+      } else {
+        err.textContent = "合言葉がちがうみたい";
+        form.classList.remove("shake");
+        void form.offsetWidth;
+        form.classList.add("shake");
+        pw.select();
+      }
+    });
+  </script>
+</body>
+</html>

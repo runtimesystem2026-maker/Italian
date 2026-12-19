@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja" class="guard">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Un soir bleu</title>
+  <!-- 認証チェックは描画前に実行（直リンクならGoogleへ） -->
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script>requireAuth();</script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="main">
+    <header class="hero">
+      <div class="eyebrow">une soirée pour deux</div>
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+      <div class="divider"></div>
+    </header>
+
+    <section class="plans" id="plans"></section>
+
+    <section class="decide">
+      <label for="msg">ひとことあれば（任意）</label>
+      <textarea id="msg" maxlength="300" placeholder="何時ごろがいい、など"></textarea>
+      <div class="chosen" id="chosen">お店をひとつ選んでね</div>
+      <button class="btn" id="send" disabled>DÉCIDER</button>
+      <div class="note" id="note"></div>
+    </section>
+  </main>
+
+  <div class="thanks" id="thanks">
+    <div class="card">
+      <h2>Merci.</h2>
+      <p>受け取りました。<br>当日、楽しみにしてるね。</p>
+      <div class="pick" id="pick"></div>
+    </div>
+  </div>
+
+  <script src="plans.js"></script>
+  <script>
+    const cfg = window.SITE_CONFIG;
+    document.getElementById("title").textContent = cfg.title;
+    document.getElementById("subtitle").textContent = cfg.subtitle;
+
+    const wrap = document.getElementById("plans");
+    const chosen = document.getElementById("chosen");
+    const sendBtn = document.getElementById("send");
+    let selected = null;
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    window.PLANS.forEach((p, i) => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "plan";
+      el.style.animationDelay = (0.15 + i * 0.12) + "s";
+      const visual = p.image
+        ? `<div class="visual" style="background-image:url('${esc(p.image)}')"><div class="check">✓</div></div>`
+        : `<div class="visual placeholder"><span>${esc(p.name.charAt(0))}</span><div class="check">✓</div></div>`;
+      el.innerHTML = `
+        ${visual}
+        <div class="body">
+          <div class="genre">${esc(p.genre)}</div>
+          <h2>${esc(p.name)}</h2>
+          <div class="meta"><span>${esc(p.area)}</span><span>${esc(p.time)}</span><span>${esc(p.price)}</span></div>
+          <div class="desc">${esc(p.description)}</div>
+        </div>`;
+      el.addEventListener("click", () => {
+        document.querySelectorAll(".plan").forEach(x => x.classList.remove("selected"));
+        el.classList.add("selected");
+        selected = p;
+        chosen.innerHTML = `選択中：<b>${esc(p.name)}</b>`;
+        sendBtn.disabled = false;
+      });
+      wrap.appendChild(el);
+    });
+
+    if (!cfg.gasUrl) {
+      document.getElementById("note").textContent = "※テストモード（記録先が未設定です）";
+    }
+
+    sendBtn.addEventListener("click", async () => {
+      if (!selected) return;
+      sendBtn.disabled = true;
+      sendBtn.textContent = "...";
+      const payload = {
+        planId: selected.id,
+        planName: selected.name,
+        message: document.getElementById("msg").value,
+        userAgent: navigator.userAgent
+      };
+      try {
+        if (cfg.gasUrl) {
+          // GASはCORSヘッダーを返さないので no-cors + text/plain で送る
+          await fetch(cfg.gasUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+        }
+        document.getElementById("pick").textContent = selected.name;
+        document.getElementById("thanks").classList.add("show");
+      } catch (e) {
+        alert("送信できませんでした。もう一度試してね。");
+        sendBtn.disabled = false;
+        sendBtn.textContent = "DÉCIDER";
+      }
+    });
+  </script>
+</body>
+</html>
