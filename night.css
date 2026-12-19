@@ -55,3 +55,8 @@ body.night .gtitle { text-shadow: 0 0 24px rgba(91, 157, 255, .45); }
 .rv:first-of-type { border-top: none; }
 .rv-q { font-size: 13px; color: #b9c8ee; }
 .rv-a { font-size: 16px; margin-top: 6px; color: #fff; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 選択肢のグループ見出し */
+.ogroup { grid-column: 1 / -1; text-align: left; font-size: 12.5px; letter-spacing: .16em; color: #8db6ff; margin: 12px 2px 0; padding-bottom: 6px; border-bottom: 1px solid rgba(120,160,255,.2); }
+.ogroup:first-child { margin-top: 0; }
+.options:not(.grid) .ogroup { margin-top: 14px; }

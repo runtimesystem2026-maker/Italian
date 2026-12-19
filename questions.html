@@ -116,10 +116,12 @@
         if (q.options.length && q.options.every(o => info[o])) {
           body = `<div class="options rich-list">` + q.options.map(o => richCard(o, info[o])).join("") + `</div>`;
         } else {
-          const maxLen = Math.max(...q.options.map(o => o.length));
+          const isHead = o => /^[［\[].+[］\]]$/.test(o);
+          const maxLen = Math.max(...q.options.filter(o => !isHead(o)).map(o => o.length));
           const compact = q.options.length > 4 && maxLen <= 9;
           body = `<div class="options ${q.type} ${compact ? "grid" : ""} ${compact && maxLen > 6 ? "grid2" : ""}">` + q.options.map(o =>
-            `<button type="button" class="opt chip" data-value="${esc(o)}">${esc(o)}</button>`).join("") + `</div>`;
+            isHead(o) ? `<div class="ogroup">${esc(o.slice(1, -1))}</div>`
+                      : `<button type="button" class="opt chip" data-value="${esc(o)}">${esc(o)}</button>`).join("") + `</div>`;
         }
         if (q.type === "multi" && !q.note) body = `<div class="hint">いくつでも選んでね</div>` + body;
       } else if (q.type === "slider") {
