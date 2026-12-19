@@ -7,8 +7,9 @@
   <title>Invitation</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="door.css">
+  <link rel="stylesheet" href="night.css">
 </head>
-<body class="door-page">
+<body class="door-page night">
   <div id="flash"></div>
 
   <main id="lock">
@@ -60,7 +61,7 @@
       }
     }
 
-    // 扉が開く → 光の中へ → main.html へ（毎回この演出を見せる）
+    // 扉が開く → 光の中へ → 次のページへ（毎回この演出を見せる）
     function playDoor() {
       if (busy) return;
       busy = true;
@@ -72,7 +73,7 @@
       setTimeout(() => $("flash").classList.add("on"), 2300);
       setTimeout(() => {
         try { sessionStorage.setItem("dp_door", "1"); } catch (e) {}
-        location.href = "main.html";
+        location.href = (window.SITE_CONFIG.afterDoor || "plan.html");
       }, 2950);
     }
 

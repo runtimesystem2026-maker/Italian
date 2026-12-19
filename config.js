@@ -9,6 +9,11 @@ window.SITE_CONFIG = {
   // 空のままだと送信はテストモード（記録されない）
   gasUrl: "https://script.google.com/macros/s/AKfycbysQ90NiaKcOps2o3ZoExIV9R0g2IwaPXXi-BaGX7ShDauJIvpQn6cXL59m3AtLBNORLA/exec",
 
+  // 扉を開けたあとに出すページ
+  //   genre.html … ジャンル（イタリアン／フレンチ）の質問だけのページ
+  //   plan.html  … お店の紹介＋質問シートの質問がぜんぶ出るページ
+  afterDoor: "genre.html",
+
   // 直リンクされたときの飛ばし先
   fallbackUrl: "https://www.google.com/",
 

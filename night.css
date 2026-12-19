@@ -1,0 +1,31 @@
+/* ===== 黒と青の夜（扉の画面・質問ページ共通）===== */
+body.night::after {
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -5%, rgba(46, 98, 184, .40), transparent 62%),
+    radial-gradient(ellipse 70% 50% at 100% 100%, rgba(30, 70, 150, .30), transparent 60%),
+    linear-gradient(180deg, #02040a 0%, #040918 55%, #02040a 100%);
+}
+body.night .qcard {
+  max-width: 560px;
+  padding: 34px 22px 28px;
+  background: rgba(7, 13, 30, .74);
+  border: 1px solid rgba(156, 195, 255, .2);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(160, 200, 255, .14);
+}
+body.night .opt.rich { border-radius: 18px; background: rgba(255, 255, 255, .03); }
+body.night .qcard textarea { background: rgba(255, 255, 255, .04); border-radius: 14px; }
+body.night .btn { background: linear-gradient(135deg, #2f6bff, #5b9dff); color: #fff; box-shadow: 0 8px 26px rgba(47, 107, 255, .45); }
+body.night .btn:disabled { opacity: .3; box-shadow: none; }
+body.night .gtitle { text-shadow: 0 0 24px rgba(91, 157, 255, .45); }
+
+.ghead { text-align: center; padding: 56px 20px 30px; animation: rise 1s ease both; }
+.ghead .eyebrow { font-family: var(--serif-en); font-style: italic; font-size: 15px; letter-spacing: .3em; color: var(--sky); }
+.ghead h1 { font-weight: 500; margin-top: 6px; font-size: clamp(14px, 4.8vw, 24px); white-space: nowrap; }
+.ghead .rule { width: 40px; height: 1px; background: #5b9dff; margin: 18px auto 0; opacity: .75; box-shadow: 0 0 10px #5b9dff; }
+.gwrap { max-width: 560px; margin: 0 auto; padding: 0 18px 90px; }
+.gfield { margin-top: 24px; }
+.gfield .lbl { display: block; font-size: 12.5px; color: var(--mist); margin-bottom: 8px; }
+.gfield textarea { min-height: 84px; }
+.gsend { text-align: center; }
+.gstatus { text-align: center; font-size: 13px; color: var(--mist); margin-top: 12px; min-height: 20px; }
