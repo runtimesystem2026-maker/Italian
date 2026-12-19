@@ -60,7 +60,9 @@ function doPost(e) {
   const d = JSON.parse(e.postData.contents || "{}");
   if (d.kind === "access") return logAccess_(d);
 
-  const links = savePhotos_(d);
+  // 写真の保存に失敗しても、回答そのものは必ず記録する
+  let links = [];
+  try { links = savePhotos_(d); } catch (err) { links = ["写真の保存に失敗：" + err]; }
   SpreadsheetApp.openById(SHEET_ID).getSheetByName(A_SHEET).appendRow([
     new Date(), d.qid || "", d.question || "", d.answer || "", d.comment || "", d.userAgent || "", links.join("\n")
   ]);
