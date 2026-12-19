@@ -7,7 +7,7 @@ window.SITE_CONFIG = {
 
   // Google Apps Script のウェブアプリURL（README.md の手順で発行）
   // 空のままだと送信はテストモード（記録されない）
-  gasUrl: "",
+  gasUrl: "https://script.google.com/macros/s/AKfycbysQ90NiaKcOps2o3ZoExIV9R0g2IwaPXXi-BaGX7ShDauJIvpQn6cXL59m3AtLBNORLA/exec",
 
   // 直リンクされたときの飛ばし先
   fallbackUrl: "https://www.google.com/",
