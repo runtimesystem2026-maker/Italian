@@ -83,14 +83,15 @@
       }, 5850);
     }
 
-    // 一度入ったことのある端末：合言葉が入った状態で扉を出し、少し置いて自動で開く
-    const known = getKnown();
+    // ログインから6時間以内の端末：合言葉が入った状態で扉を出し、少し置いて自動で開く
+    // ログインから6時間以内の端末だけ自動で開く。6時間たったら、彼女の端末でも合言葉を入れてもらう
+    const known = sessionValid() ? getKnown() : null;
     if (known) {
       const pw = $("pw");
       pw.value = "•".repeat(known.n || 6);
       pw.readOnly = true;
       $("loginForm").addEventListener("submit", e => { e.preventDefault(); clearTimeout(auto); enterKnown(); });
-      function enterKnown() { autoLogin(); playDoor(); }
+      function enterKnown() { playDoor(); }   // ログインの時刻は延ばさない
       var auto = setTimeout(enterKnown, 1700);
     } else {
       $("loginForm").addEventListener("submit", async e => {
