@@ -17,6 +17,7 @@ body.night .opt.rich { border-radius: 18px; background: rgba(255, 255, 255, .03)
 body.night .qcard textarea { background: rgba(255, 255, 255, .04); border-radius: 14px; }
 body.night .btn { background: linear-gradient(135deg, #2f6bff, #5b9dff); color: #fff; box-shadow: 0 8px 26px rgba(47, 107, 255, .45); }
 body.night .btn:disabled { opacity: .3; box-shadow: none; }
+body.night .qtext { font-size: clamp(12px, 4.1vw, 20px); white-space: nowrap; }
 body.night .gtitle { text-shadow: 0 0 24px rgba(91, 157, 255, .45); }
 
 .ghead { text-align: center; padding: 56px 20px 30px; animation: rise 1s ease both; }
