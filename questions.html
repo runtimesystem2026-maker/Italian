@@ -26,6 +26,7 @@
       <div class="progress"><div class="progress-label">全 <b id="total">-</b> 問 ・ <span id="done">0</span> 問ご回答済みです</div><div class="dots" id="dots"></div></div>
     </div>
     <section id="stage"></section>
+    <section id="reviewHost"></section>
   </main>
 
   <script src="options.js"></script>
@@ -204,6 +205,7 @@
       const cancel = document.getElementById("cancel");
       if (cancel) cancel.addEventListener("click", () => { editing = false; showNext(); window.scrollTo({ top: 0, behavior: "smooth" }); });
       send.addEventListener("click", () => submit(q, send));
+      updateReview();
     }
 
     const MAX_VIDEO = 30 * 1024 * 1024, MAX_TOTAL = 42 * 1000 * 1000;
@@ -284,8 +286,14 @@
       if (upcoming() > 0 || pending().length > 0) return "";
       return `<p class="closing">ご回答ありがとうございます<br>前日までに待ち合わせの時間と場所を<br>LINEでご連絡いたします</p>`;
     }
+    // 答えた質問の一覧は、新しい質問が出ているときも、いつでも画面の下から修正できる
+    function updateReview() {
+      const host = document.getElementById("reviewHost");
+      host.innerHTML = editing ? "" : reviewBlock() + closingBlock();
+      bindReview();
+    }
     function bindReview() {
-      root.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => {
+      document.getElementById("reviewHost").querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => {
         const q = questions.find(x => x.id === b.dataset.edit);
         if (!q) return;
         stage = root;
@@ -306,8 +314,7 @@
           <p class="qnote ok">${wasEdit ? "修正を承りました" : "承りました"}</p>
           ${next || !waitingText() ? "" : `<p class="qnote wait">${waitingText()}</p>`}
         </article>
-        ${next ? `<div id="carry" class="carry"></div>` : reviewBlock() + closingBlock()}`;
-      bindReview();
+        ${next ? `<div id="carry" class="carry"></div>` : ""}`;
       // 送ったあとは、お礼（選んだ答え）が見える位置まで戻す
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (next) {
@@ -315,6 +322,7 @@
         stage = document.getElementById("carry");
         renderQuestion(next);
       }
+      updateReview();
     }
 
     function renderWaiting() {
@@ -323,8 +331,8 @@
         <article class="qcard center thanks-card">
           <div class="merci en">${upcoming() > 0 ? "À bientôt." : "Merci."}</div>
           <p class="qnote ok">${upcoming() > 0 ? "承りました" : ""}</p><p class="qnote wait">${waitingText()}</p>
-        </article>${reviewBlock()}${closingBlock()}`;
-      bindReview();
+        </article>`;
+      updateReview();
     }
 
     function showNext() {
