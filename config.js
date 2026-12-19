@@ -7,7 +7,7 @@ window.SITE_CONFIG = {
 
   // Google Apps Script のウェブアプリURL（README.md の手順で発行）
   // 空のままだと送信はテストモード（記録されない）
-  gasUrl: "https://script.google.com/macros/s/AKfycbysQ90NiaKcOps2o3ZoExIV9R0g2IwaPXXi-BaGX7ShDauJIvpQn6cXL59m3AtLBNORLA/exec",
+  gasUrl: "https://script.google.com/macros/s/AKfycbytTxeWv5Fh483Jjk9YgKFBNFTAMNj8ugtaM6eVkHoK48NOshGI863ENmUypKEQ46DylQ/exec",
 
   // 扉を開けたあとに出すページ
   //   questions.html … 黒×青の質問ページ（質問シートの質問が、公開日時になったものから1問ずつ出る。答えそびれた質問は繰り越される）
