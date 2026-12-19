@@ -130,5 +130,7 @@ function logAccess_(d) {
 function setup() {
   SpreadsheetApp.openById(SHEET_ID).getName();
   MailApp.getRemainingDailyQuota();
-  DriveApp.getRootFolder();
+  // 写真フォルダを先に作っておく（ドライブへの書き込み許可もここで出る）
+  const it = DriveApp.getFoldersByName(PHOTO_FOLDER);
+  if (!it.hasNext()) DriveApp.createFolder(PHOTO_FOLDER);
 }
