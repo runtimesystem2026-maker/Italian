@@ -11,7 +11,7 @@
 | gas/Code.gs | スプレッドシート記録用（GitHubには上げなくてもOK） |
 
 ## 1. パスワードを変える
-サンプルのパスワードは `bleu-nuit`。
+パスワードの変更方法：
 ブラウザのコンソール（F12）で次を実行し、出てきた文字列を config.js の `passwordHash` に貼る。
 ```js
 crypto.subtle.digest("SHA-256", new TextEncoder().encode("新しいパスワード")).then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("")))

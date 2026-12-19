@@ -2,8 +2,8 @@
 // ここだけ書き換えればOK
 window.SITE_CONFIG = {
   // パスワードのSHA-256ハッシュ値（平文は置かない）
-  // サンプルのパスワードは「bleu-nuit」。変更方法は README.md を参照
-  passwordHash: "518e42f4b4aa5788f66bf4882f28134f54ae5cc0316f7657b8446baacfe1af8e",
+  // 変更方法は README.md を参照
+  passwordHash: "179af2219973a3a896b50ff14f2ec35fd3b34af72d0a8b8c620bdf34ba8c173f",
 
   // Google Apps Script のウェブアプリURL（README.md の手順で発行）
   // 空のままだと送信はテストモード（記録されない）
