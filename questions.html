@@ -256,6 +256,7 @@
         answered.add(q.id); saveLocal();
         lastAnswers[q.id] = { answer, comment: payload.comment }; saveLast();
         const wasEdit = editing; editing = false;
+        if (!wasEdit) { hist.push(q.id); try { history.pushState({ dp: hist.length }, ""); } catch (e) {} }
         renderThanks(q, answer, wasEdit);
       } catch (e) {
         status.textContent = "うまく送れなかったみたい。もう一度押してみてね。";
@@ -369,6 +370,28 @@
       addEventListener("pagehide", () => { if (since) { ms += Date.now() - since; since = null; } send("leave"); });
     }
 
+    // ===== 戻るボタン：ひとつ前の質問に戻れる（扉や Google には戻らない）=====
+    const hist = [];   // この訪問で答えた質問のid（答えた順）
+    function showEdit(id) {
+      const q = questions.find(x => x.id === id);
+      if (!q) return showNext();
+      stage = root; root.innerHTML = "";
+      renderQuestion(q, lastAnswers[q.id] || { answer: "", comment: "" });
+      window.scrollTo({ top: 0 });
+    }
+    function initHistory() {
+      try { history.replaceState({ dp: -1 }, ""); history.pushState({ dp: 0 }, ""); } catch (e) { return; }
+      addEventListener("popstate", e => {
+        const k = e.state && typeof e.state.dp === "number" ? e.state.dp : -1;
+        if (k < 0) {                       // いちばん最初より前には戻さない
+          try { history.pushState({ dp: 0 }, ""); } catch (x) {}
+          editing = false; showNext(); return;
+        }
+        if (k < hist.length) showEdit(hist[k]);
+        else { editing = false; showNext(); }
+      });
+    }
+
     // ===== 読み込み =====
     async function load() {
       stage.innerHTML = `<div class="loading"><span></span><p>読み込み中…</p></div>`;
@@ -397,6 +420,7 @@
       lastAnswers = Object.assign({}, loadLast(), data.answers || {});
       saveLocal();
       showNext();
+      initHistory();
     }
     load();
   </script>

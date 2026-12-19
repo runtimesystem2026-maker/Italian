@@ -55,6 +55,16 @@ function requireAuth() {
   try {
     ok = sessionStorage.getItem(AUTH_KEY) === window.SITE_CONFIG.passwordHash;
   } catch (e) { ok = false; }
+  // 前に入ったことがある端末は、セッションが切れていても、Googleへは飛ばさない
+  if (!ok) {
+    try {
+      const k = JSON.parse(localStorage.getItem("dp_known") || "null");
+      if (k && k.h === window.SITE_CONFIG.passwordHash) {
+        sessionStorage.setItem(AUTH_KEY, window.SITE_CONFIG.passwordHash);
+        ok = true;
+      }
+    } catch (e) {}
+  }
   if (!ok) {
     location.replace(window.SITE_CONFIG.fallbackUrl);
     return false;
