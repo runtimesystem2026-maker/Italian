@@ -157,7 +157,16 @@
       const send = document.getElementById("send");
       const opts = [...stage.querySelectorAll(".opt")];
       const pick = b => {
-        if (q.type === "multi") b.classList.toggle("selected");
+        if (q.type === "multi") {
+          const on = b.classList.contains("selected");
+          if (!on && q.max && stage.querySelectorAll(".opt.selected").length >= q.max) {
+            const st = document.getElementById("status");
+            st.textContent = `選べるのは${q.max}つまでだよ`;
+            clearTimeout(pick.t); pick.t = setTimeout(() => { if (st.textContent.indexOf("つまで") > 0) st.textContent = ""; }, 2200);
+            return;
+          }
+          b.classList.toggle("selected");
+        }
         else { opts.forEach(x => x.classList.remove("selected")); b.classList.add("selected"); }
         send.disabled = !stage.querySelector(".opt.selected");
       };
@@ -360,7 +369,12 @@
       const f = data.features || {};
       canImage = !!f.images;
       if (f.track) startTracking();
-      let list = (data.questions || []).map(q => ({ ...q, type: TYPE_MAP[q.type] || "text" }));
+      // 形式に「複数選択(最大3)」と書くと、選べる数に上限がつく
+      let list = (data.questions || []).map(q => {
+        const m = String(q.type).match(/^(.+?)[（(]最大(\d+)[）)]$/);
+        const base = m ? m[1] : q.type;
+        return { ...q, type: TYPE_MAP[base] || "text", max: m ? +m[2] : 0 };
+      });
       totalAll = data.total || list.length;
       // Apps Script が古いまま（公開日時に未対応）のときは、いちばん最初の質問だけ出す（先に全部見えてしまわないように）
       if (!f.schedule && list.length > 1) { totalAll = list.length; list = list.slice(0, 1); }
