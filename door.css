@@ -35,7 +35,6 @@
   filter: blur(7px); pointer-events: none;
 }
 .door-wrap.enter { transform: scale(8); }
-.door-wrap.enter .sparks { display: none; }
 /* 光の中へ進むときは、まわりを先に消して描画を軽くする */
 .sign, .win, .pil, .lamp, .cornice, .step { transition: opacity .7s; }
 .door-wrap.enter .sign, .door-wrap.enter .win, .door-wrap.enter .pil, .door-wrap.enter .lamp,
