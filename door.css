@@ -194,3 +194,19 @@
   transition: opacity 1.3s ease;
 }
 #flash.on { opacity: 1; transition: opacity .55s ease-in; }
+
+/* ---- 扉から出てくる白い猫 ---- */
+#cat {
+  display: none; position: fixed; left: 0; top: 0; z-index: 25; pointer-events: none;
+  transform-origin: 50% 95%; will-change: transform, opacity;
+  filter: drop-shadow(0 0 7px rgba(170, 205, 255, .7)) drop-shadow(0 4px 5px rgba(0, 0, 0, .5));
+}
+#cat .bob { animation: catbob .3s ease-in-out infinite alternate; }
+#cat .tail { transform-box: fill-box; transform-origin: 8% 90%; animation: cattail .9s ease-in-out infinite alternate; }
+#cat .leg { transform-box: fill-box; transform-origin: 50% 8%; animation: catleg .3s ease-in-out infinite alternate; }
+#cat .leg.b { animation-delay: -.3s; }
+#cat .head { transform-box: fill-box; transform-origin: 80% 90%; animation: cathead .6s ease-in-out infinite alternate; }
+@keyframes catleg { from { transform: rotate(-30deg); } to { transform: rotate(30deg); } }
+@keyframes catbob { from { transform: translateY(0); } to { transform: translateY(-2.2px); } }
+@keyframes cattail { from { transform: rotate(-8deg); } to { transform: rotate(12deg); } }
+@keyframes cathead { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }

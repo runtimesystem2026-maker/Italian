@@ -12,6 +12,30 @@
 <body class="door-page night">
   <div id="flash"></div>
 
+  <!-- 扉が開くと店内から出てくる白い猫（左向き） -->
+  <div id="cat" aria-hidden="true">
+    <svg viewBox="0 0 130 84" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <g class="bob">
+        <g class="tail"><path d="M100 48 C119 48 125 31 114 15" fill="none" stroke="#f4f7ff" stroke-width="8" stroke-linecap="round"/></g>
+        <g class="leg far b"><rect x="84" y="54" width="9" height="26" rx="4.5" fill="#c9d3ea"/></g>
+        <g class="leg far a"><rect x="40" y="54" width="9" height="26" rx="4.5" fill="#c9d3ea"/></g>
+        <ellipse cx="66" cy="46" rx="37" ry="18" fill="#fbfdff"/>
+        <g class="leg near a"><rect x="86" y="54" width="10" height="26" rx="5" fill="#ffffff"/></g>
+        <g class="leg near b"><rect x="46" y="54" width="10" height="26" rx="5" fill="#ffffff"/></g>
+        <g class="head">
+          <path d="M14 26 L17 8 L30 20 Z" fill="#fbfdff"/><path d="M33 20 L44 9 L45 27 Z" fill="#fbfdff"/>
+          <path d="M18 23 L19.5 13 L26 20 Z" fill="#f5b8c4"/><path d="M36 21 L42 14 L42.5 24 Z" fill="#f5b8c4"/>
+          <circle cx="29" cy="37" r="16" fill="#ffffff"/>
+          <ellipse cx="22" cy="35" rx="2.3" ry="3.1" fill="#16224d"/><circle cx="21.2" cy="33.9" r=".9" fill="#fff"/>
+          <ellipse cx="14.3" cy="40" rx="2" ry="1.5" fill="#f2a4b4"/>
+          <path d="M14.5 41.5 Q16 44 19 43.5" fill="none" stroke="#b6bfd8" stroke-width="1" stroke-linecap="round"/>
+          <path d="M12 38 L2 36 M12 41 L3 44" stroke="#c9d3ea" stroke-width="1" stroke-linecap="round"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+
   <main id="lock">
     <div class="moon"></div>
     <div class="cap"><span class="en">a little something for you</span><p>合言葉で、扉がひらきます</p></div>
@@ -67,6 +91,24 @@
       }
     }
 
+    // 扉が開いたら、店内から白い猫が出てきて、画面の左へトコトコ歩いていく
+    function walkCat() {
+      const cat = $("cat"), r = $("doorWrap").getBoundingClientRect();
+      const cw = Math.min(innerWidth * 0.3, 118), ch = cw * 84 / 130;
+      cat.style.width = cw + "px"; cat.style.height = ch + "px";
+      const feet = ch * 80 / 84;                         // 足の位置（画像の下の端より少し上）
+      const gx = r.left + r.width / 2 - cw / 2;          // 扉の真ん中
+      const gy = r.bottom - r.height * 0.045 - feet;     // 店先の地面
+      const walkMs = 3500;
+      cat.style.display = "block";
+      cat.animate([
+        { transform: `translate(${gx}px, ${gy}px) scale(.5)`, opacity: 0 },
+        { transform: `translate(${gx - cw * 0.15}px, ${gy + r.height * 0.01}px) scale(.58)`, opacity: 1, offset: .1 },
+        { transform: `translate(${-cw * 1.7}px, ${gy + r.height * 0.07}px) scale(1.15)`, opacity: 1 }
+      ], { duration: walkMs, easing: "linear", fill: "forwards" })
+        .onfinish = () => { cat.style.display = "none"; };
+    }
+
     // 扉が開く → 光の中へ → 次のページへ（毎回この演出を見せる）
     function playDoor() {
       if (busy) return;
@@ -74,6 +116,7 @@
       $("pw").blur();
       $("err").textContent = "";
       $("lock").classList.add("opening");
+      setTimeout(walkCat, 550);
       sparks();
       setTimeout(() => $("doorWrap").classList.add("enter"), 4400);
       setTimeout(() => $("flash").classList.add("on"), 5200);
