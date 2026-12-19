@@ -341,8 +341,8 @@ html.from-door #veil { opacity: 1; animation: veilOut 1.8s ease .15s forwards; }
 .opt.rich .tick { position: absolute; top: 20px; right: 16px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); transition: .25s; }
 .opt.rich .tick::after { content: ""; position: absolute; left: 5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: transparent; transition: .25s; }
 .opt.rich .rhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-right: 32px; }
-.opt.rich .rname { font-size: 20px; font-weight: 700; letter-spacing: .06em; }
-.opt.rich .rorig { font-style: italic; font-size: 17px; color: var(--mist); }
+.opt.rich .rname { font-size: clamp(16px, 4.8vw, 20px); font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+.opt.rich .rorig { font-style: italic; font-size: 15px; color: var(--mist); white-space: nowrap; }
 .opt.rich .rtag { display: block; margin-top: 2px; font-size: 13px; color: var(--mist); }
 .opt.rich dl { display: grid; grid-template-columns: 4.6em 1fr; gap: 5px 12px; margin-top: 14px; font-size: 13.5px; }
 .opt.rich dt { font-size: 12px; color: var(--mist); padding-top: 1px; white-space: nowrap; }

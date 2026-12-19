@@ -163,7 +163,7 @@
 
     // ===== くわしい選択肢カード =====
     function richCard(name, o) {
-      const rows = (o.rows || []).map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1]).replace(/、/g, "、<wbr>")}</dd>`).join("");
+      const rows = (o.rows || []).map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1]).replace(/、/g, "、<wbr>").replace("<wbr>etc", "etc")}</dd>`).join("");
       return `<div class="opt rich ${esc(o.theme || "om")}" role="button" tabindex="0" data-value="${esc(name)}">
         <span class="stripe"><i></i><i></i><i></i></span><span class="tick"></span>
         <span class="rhead"><span class="rname">${esc(name)}</span>${o.orig ? `<span class="rorig en">${esc(o.orig)}</span>` : ""}</span>
