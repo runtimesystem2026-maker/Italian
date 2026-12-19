@@ -84,3 +84,10 @@ body.night .gtitle { text-shadow: 0 0 24px rgba(91, 157, 255, .45); }
 
 /* 最後のあいさつ */
 .closing { text-align: center; margin: 30px 0 6px; font-size: clamp(12px, 4.3vw, 18px); line-height: 2.1; letter-spacing: .06em; color: #dbe6ff; white-space: nowrap; }
+
+/* お礼のことば（Merci. など）は控えめに */
+.thanks-card .merci { font-size: clamp(24px, 7vw, 32px); letter-spacing: .08em; }
+/* 回答一覧：未回答の行 */
+.rv-no { display: block; font-style: italic; letter-spacing: .2em; font-size: 12px; color: #6f9eea; margin-bottom: 4px; }
+.rv.todo { padding: 12px 0; }
+.rv-wait { font-size: 13.5px; color: #8a9bc4; letter-spacing: .06em; }

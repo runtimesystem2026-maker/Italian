@@ -32,12 +32,18 @@ function doGet() {
       image: r[6] === "あり",
       openAt: parseJst_(r[7])
     }))
-    .sort((a, b) => a.order - b.order);
+    .sort((a, b) => a.order - b.order)
+    .map((q, i) => { q.no = i + 1; return q; });   // 画面に出す「Q1, Q2…」の番号
 
   // 公開日時が空なら最初から出す。答えそびれた質問は、公開後もずっと残る（繰り越し）
   const questions = all
     .filter(q => !q.openAt || q.openAt <= now)
     .map(q => { delete q.openAt; return q; });
+
+  // まだ出ていない質問は、中身は渡さず、番号と出る日だけ渡す
+  const later = all
+    .filter(q => q.openAt && q.openAt > now)
+    .map(q => ({ no: q.no, date: Utilities.formatDate(q.openAt, "Asia/Tokyo", "M/d") }));
 
   const aRows = ss.getSheetByName(A_SHEET).getDataRange().getDisplayValues().slice(1);
   const answered = [...new Set(aRows.map(r => r[1]).filter(Boolean))];
@@ -47,7 +53,7 @@ function doGet() {
 
   return ContentService
     .createTextOutput(JSON.stringify({
-      questions, answered, answers, total: all.length,
+      questions, answered, answers, later, total: all.length,
       features: { images: true, track: true, schedule: true }
     }))
     .setMimeType(ContentService.MimeType.JSON);

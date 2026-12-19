@@ -42,6 +42,8 @@
     let totalAll = 0;        // 全部で何問か（これから出る分も含む）
     let canImage = false;
     let imgState = [];
+    let laterList = [];        // まだ出ていない質問（番号と出る日だけ）
+    const qNo = q => q.no || (questions.indexOf(q) + 1);
     let lastAnswers = {};      // 各質問の最新の回答（修正の下書き用）
     let editing = false;
     const LAST_KEY = "dp_last";
@@ -108,7 +110,7 @@
     function renderQuestion(q, prefill) {
       imgState = [];
       editing = !!prefill;
-      const num = questions.indexOf(q) + 1;
+      const num = qNo(q);
       const left = pending().length;
       let body = "";
 
@@ -273,15 +275,22 @@
 
     // 答えた質問の一覧と「修正する」ボタン
     function reviewBlock() {
-      const done = questions.filter(q => answered.has(q.id));
-      if (!done.length) return "";
-      return `<section class="review"><div class="review-ttl en">Your answers</div>` + done.map(q => {
+      const rows = questions.map(q => ({ no: qNo(q), q }))
+        .concat((laterList || []).map(l => ({ no: l.no, later: l })))
+        .sort((a, b) => a.no - b.no);
+      if (!rows.length) return "";
+      return `<section class="review"><div class="review-ttl en">Your answers</div>` + rows.map(r => {
+        const no = `<span class="rv-no en">Q${r.no}</span>`;
+        if (r.later) return `<div class="rv todo">${no}<div class="rv-wait">${esc(r.later.date)}以降にご回答ください</div></div>`;
+        const q = r.q;
+        if (!answered.has(q.id)) return `<div class="rv todo">${no}<div class="rv-wait">上の質問にご回答ください</div></div>`;
         const a = lastAnswers[q.id];
-        return `<div class="rv"><div class="rv-q">${esc(q.text)}</div>
+        return `<div class="rv">${no}<div class="rv-q">${esc(q.text)}</div>
           ${a && a.answer ? `<div class="rv-a">${esc(a.answer)}</div>` : ""}
           <button type="button" class="linkbtn" data-edit="${esc(q.id)}">回答を修正する</button></div>`;
       }).join("") + `</section>`;
     }
+
     // 最後の質問まで答えたあとの、おしまいのあいさつ
     function closingBlock() {
       if (upcoming() > 0 || pending().length > 0) return "";
@@ -420,6 +429,7 @@
       if (data.answers) {
         answered = new Set(data.answered || []);
         lastAnswers = data.answers;
+      laterList = data.later || [];
       } else {
         answered = new Set([...(data.answered || []), ...loadLocal()]);
         lastAnswers = loadLast();
