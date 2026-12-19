@@ -337,6 +337,7 @@ html.from-door #veil { opacity: 1; animation: veilOut 1.8s ease .15s forwards; }
 .opt.rich .stripe i { flex: 1; }
 .opt.rich.it .stripe i:nth-child(1) { background: #4fb59a; } .opt.rich.it .stripe i:nth-child(2) { background: #f3f6ff; } .opt.rich.it .stripe i:nth-child(3) { background: #e0705f; }
 .opt.rich.fr .stripe i:nth-child(1) { background: #3b5bd6; } .opt.rich.fr .stripe i:nth-child(2) { background: #f3f6ff; } .opt.rich.fr .stripe i:nth-child(3) { background: #d8566f; }
+.opt.rich.es .stripe i:nth-child(1) { background: #d8566f; } .opt.rich.es .stripe i:nth-child(2) { background: #f2c14e; } .opt.rich.es .stripe i:nth-child(3) { background: #d8566f; }
 .opt.rich.om .stripe i { background: linear-gradient(90deg, #6f86b3, #d3dcee, #6f86b3); }
 .opt.rich .tick { position: absolute; top: 20px; right: 16px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); transition: .25s; }
 .opt.rich .tick::after { content: ""; position: absolute; left: 5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: transparent; transition: .25s; }
@@ -347,7 +348,7 @@ html.from-door #veil { opacity: 1; animation: veilOut 1.8s ease .15s forwards; }
 .opt.rich dl { display: grid; grid-template-columns: 4.6em 1fr; gap: 5px 12px; margin-top: 14px; font-size: 13.5px; }
 .opt.rich dt { font-size: 12px; color: var(--mist); padding-top: 1px; white-space: nowrap; }
 .opt.rich dd { line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
-.opt.rich.it .rname { color: #8ec5ff; } .opt.rich.fr .rname { color: #a9b2ff; } .opt.rich.om .rname { color: #d3dcee; }
+.opt.rich.it .rname { color: #8ec5ff; } .opt.rich.fr .rname { color: #a9b2ff; } .opt.rich.es .rname { color: #f2c98a; } .opt.rich.om .rname { color: #d3dcee; }
 .opt.rich.selected { background: rgba(156,195,255,.14); border-color: var(--sky); box-shadow: 0 0 0 1px var(--sky), 0 8px 30px rgba(90,150,255,.3); }
 .opt.rich.selected .tick { border-color: var(--sky); }
 .opt.rich.selected .tick::after { background: var(--sky); }

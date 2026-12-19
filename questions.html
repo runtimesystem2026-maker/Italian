@@ -54,9 +54,10 @@
     const saveLast = () => { try { localStorage.setItem(LAST_KEY, JSON.stringify(lastAnswers)); } catch (e) {} };
     const saveLocal = () => { try { localStorage.setItem(LS_KEY, JSON.stringify([...answered])); } catch (e) {} };
 
-    // 選んだお店に合わせて、お礼の言葉を変える（イタリアン→イタリア語／お任せ→英語／それ以外→フランス語）
+    // 選んだお店に合わせて、お礼の言葉を変える（イタリアン→イタリア語／スペイン料理→スペイン語／お任せ→英語／それ以外→フランス語）
     function thanksWord(answer) {
       if (answer.indexOf("イタリアン") === 0) return "Grazie.";
+      if (answer.indexOf("スペイン") === 0) return "Gracias.";
       if (answer.indexOf("お任せ") === 0) return "Thank you.";
       return "Merci.";
     }
