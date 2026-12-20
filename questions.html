@@ -49,6 +49,12 @@
     const LAST_KEY = "dp_last";
 
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    // 補足の文章：[見出し](URL) か、URLそのままを、新しい画面で開くリンクにする。改行も使える
+    function noteHtml(t) {
+      return esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[A-Za-z0-9\-._~:\/?#@!$&;'*+,=%]+)\)|(https?:\/\/[A-Za-z0-9\-._~:\/?#@!$&;'*+,=%]+)/g,
+        (m, label, u1, u2) => `<a href="${u1 || u2}" target="_blank" rel="noopener noreferrer">${label || (u1 || u2)}</a>`)
+        .replace(/\r?\n/g, "<br>");
+    }
     const loadLocal = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch (e) { return []; } };
     const loadLast = () => { try { return JSON.parse(localStorage.getItem(LAST_KEY) || "{}"); } catch (e) { return {}; } };
     const saveLast = () => { try { localStorage.setItem(LAST_KEY, JSON.stringify(lastAnswers)); } catch (e) {} };
@@ -148,7 +154,7 @@
         <article class="qcard">
           <div class="qnum en">Question ${num}</div>
           <h2 class="qtext">${esc(q.text)}</h2>
-          ${q.note ? `<p class="qnote">${esc(q.note)}</p>` : ""}
+          ${q.note ? `<p class="qnote">${noteHtml(q.note)}</p>` : ""}
           ${body}
           ${comment}
           ${imgBox}
