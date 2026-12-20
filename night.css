@@ -93,5 +93,5 @@ body.night .gtitle { text-shadow: 0 0 24px rgba(91, 157, 255, .45); }
 .rv-wait { font-size: 13.5px; color: #8a9bc4; letter-spacing: .06em; }
 
 /* 補足の中のリンク */
-.qnote a { color: #9cc3ff; text-decoration: underline; text-underline-offset: 3px; }
+.qnote a { color: #9cc3ff; text-decoration: underline; text-underline-offset: 4px; font-size: 17px; letter-spacing: .08em; display: inline-block; margin-top: 6px; overflow-wrap: anywhere; }
 .qnote { line-height: 1.9; }
